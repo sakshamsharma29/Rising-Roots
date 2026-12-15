@@ -9,7 +9,6 @@ export default function ContactUs() {
   const [name, setName] = useState(authData.name || '');
   const [email, setEmail] = useState(authData.email || '');
   const [phone, setPhone] = useState(authData.phone || '');
-  const [telegram, setTelegram] = useState(authData.telegramUsername || '');
   const [subject, setSubject] = useState('Account & Subscription Query');
   const [marketInterest, setMarketInterest] = useState(authData.preferredMarket || 'All Markets');
   const [message, setMessage] = useState('');
@@ -31,7 +30,6 @@ export default function ContactUs() {
           name,
           email,
           phone,
-          telegram,
           subject,
           marketInterest,
           message,
@@ -123,19 +121,17 @@ export default function ContactUs() {
             </div>
 
             <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl space-y-3">
-              <span className="text-2xl block">✈️</span>
-              <h3 className="text-sm font-bold text-white">Official Telegram Desk</h3>
+              <span className="text-2xl block">📊</span>
+              <h3 className="text-sm font-bold text-white">In-Platform VIP Signals</h3>
               <p className="text-xs text-gray-400">
-                VIP signal broadcasts and broadcast trade updates.
+                Real-time trade broadcasts and option setups are published directly inside your dashboard.
               </p>
-              <a
-                href="https://t.me/RisingRootsDesk"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/dashboard/signals"
                 className="inline-flex items-center gap-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
               >
-                <span>@RisingRootsDesk →</span>
-              </a>
+                <span>Open VIP Signals Room →</span>
+              </Link>
             </div>
 
             <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl space-y-2">
@@ -195,33 +191,18 @@ export default function ContactUs() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    Phone / WhatsApp Number <span className="text-emerald-400">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    Telegram Handle (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="@rahul_trader"
-                    value={telegram}
-                    onChange={(e) => setTelegram(e.target.value)}
-                    className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  Phone / WhatsApp Number <span className="text-emerald-400">*</span>
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="+91 98765 43210"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

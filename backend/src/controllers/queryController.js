@@ -64,7 +64,7 @@ export const submitQuery = async (req, res) => {
     console.error('Error submitting query:', err);
     res.status(500).json({
       success: false,
-      message: 'Failed to submit query. Please try again or message our Telegram desk.',
+      message: 'Failed to submit query. Please try again or email risingroots.desk@gmail.com.',
     });
   }
 };

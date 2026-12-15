@@ -10,7 +10,6 @@ export default function AboutUs() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [telegram, setTelegram] = useState('');
   const [subject, setSubject] = useState('VIP Membership Inquiry');
   const [marketInterest, setMarketInterest] = useState('Crypto & Forex');
   const [message, setMessage] = useState('');
@@ -33,7 +32,6 @@ export default function AboutUs() {
           name,
           email,
           phone,
-          telegram,
           subject,
           marketInterest,
           message,
@@ -46,7 +44,6 @@ export default function AboutUs() {
         setName('');
         setEmail('');
         setPhone('');
-        setTelegram('');
         setMessage('');
       } else {
         setStatus({ type: 'error', message: data.message || 'Submission failed.' });
@@ -461,33 +458,18 @@ export default function AboutUs() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    Phone / WhatsApp Number <span className="text-emerald-400">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    Telegram Username (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="@your_telegram_id"
-                    value={telegram}
-                    onChange={(e) => setTelegram(e.target.value)}
-                    className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                  Phone / WhatsApp Number <span className="text-emerald-400">*</span>
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="+91 98765 43210"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all placeholder-gray-600"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

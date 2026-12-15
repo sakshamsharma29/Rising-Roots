@@ -188,7 +188,7 @@ function AuthPage() {
             <span className="text-green-400"> trading community</span>
           </h2>
           <p className="text-gray-400 text-lg leading-relaxed max-w-md">
-            Track members, automate Telegram access, process payments, and grow your subscriber base — all from one dashboard.
+            Access live option chains, verify audited trade records, and manage your institutional desk membership — all from one dashboard.
           </p>
         </div>
 
