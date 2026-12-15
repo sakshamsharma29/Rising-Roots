@@ -74,7 +74,7 @@ const ensureInitialSetup = async () => {
         passwordHash: hash,
         role: 'admin',
       });
-      console.log(`✓ Dedicated Admin User created (${adminEmail} / ${adminPassword})`);
+      console.log(`✓ Dedicated Admin User created (${adminEmail})`);
     }
 
     const planCount = await Plan.countDocuments();

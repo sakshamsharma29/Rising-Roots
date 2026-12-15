@@ -12,14 +12,21 @@ import nodemailer from 'nodemailer';
 const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
 const SMTP_PORT = parseInt(process.env.SMTP_PORT || '465', 10);
 const SMTP_USER = process.env.SMTP_USER || process.env.APP_EMAIL || '';
-const SMTP_PASS = process.env.SMTP_PASS || process.env.EMAIL_PASSWORD || '';
+const SMTP_PASS = (process.env.SMTP_PASS || process.env.EMAIL_PASSWORD || '').replace(/\s+/g, '');
 const EMAIL_FROM = process.env.EMAIL_FROM || (SMTP_USER ? `"Rising Roots Desk" <${SMTP_USER}>` : '"Rising Roots Desk" <notifications@risingroots.com>');
+const EMAIL_WEBHOOK_URL = process.env.EMAIL_WEBHOOK_URL || '';
+const EMAIL_WEBHOOK_SECRET = process.env.EMAIL_WEBHOOK_SECRET || '';
+const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@risingroots.com';
 const APP_URL = process.env.APP_URL || 'https://rising-roots.onrender.com';
 
 let transporter = null;
 
-if (SMTP_USER && SMTP_PASS) {
+if (EMAIL_WEBHOOK_URL) {
+  console.log('[Email Service] Initialized HTTPS Email Relay transport (port 443).');
+} else if (RESEND_API_KEY) {
+  console.log('[Email Service] Initialized Resend HTTPS API transport (port 443).');
+} else if (SMTP_USER && SMTP_PASS) {
   try {
     transporter = nodemailer.createTransport({
       host: SMTP_HOST,
@@ -29,6 +36,7 @@ if (SMTP_USER && SMTP_PASS) {
         user: SMTP_USER,
         pass: SMTP_PASS,
       },
+      connectionTimeout: 10000,
     });
     console.log(`[Email Service] Initialized dedicated SMTP transport via ${SMTP_HOST}:${SMTP_PORT} (${SMTP_USER})`);
   } catch (err) {
@@ -36,7 +44,7 @@ if (SMTP_USER && SMTP_PASS) {
     transporter = null;
   }
 } else {
-  console.log('[Email Service] No SMTP_USER/SMTP_PASS found in env. Running in simulation mode (emails will be logged to console).');
+  console.log('[Email Service] No email transport configured in env. Running in simulation mode (emails will be logged to console).');
 }
 
 /**
@@ -150,7 +158,69 @@ export const sendEmail = async ({ to, subject, html, text }) => {
     return { success: false, reason: 'No recipient' };
   }
 
-  // If live transporter configured, send via SMTP
+  // 1. HTTPS Email Relay (works on Render Free Tier via port 443)
+  if (EMAIL_WEBHOOK_URL) {
+    try {
+      const response = await fetch(EMAIL_WEBHOOK_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: EMAIL_WEBHOOK_SECRET,
+          to,
+          subject,
+          text: text || subject,
+          html,
+          senderName: 'Rising Roots Trading Desk',
+        }),
+      });
+      const rawBody = await response.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {}
+
+      if (!response.ok || !parsed || parsed.success !== true) {
+        throw new Error(parsed?.error || `Relay returned unexpected response (HTTP ${response.status}): ${rawBody.slice(0, 120)}`);
+      }
+      console.log(`[Email Service] Dispatched email via HTTPS relay to ${to}`);
+      return { success: true, transport: 'https-relay' };
+    } catch (err) {
+      console.error(`[Email Service] HTTPS Relay Error to ${to}:`, err.message);
+      return { success: false, error: err.message };
+    }
+  }
+
+  // 2. Resend HTTPS API (works on Render Free Tier via port 443)
+  if (RESEND_API_KEY) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${RESEND_API_KEY}`,
+        },
+        body: JSON.stringify({
+          from: EMAIL_FROM,
+          to: [to],
+          subject,
+          html,
+          text: text || subject,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || `HTTP ${response.status}`);
+      }
+      console.log(`[Email Service] Dispatched email via Resend to ${to} (Id: ${data.id})`);
+      return { success: true, messageId: data.id, transport: 'resend' };
+    } catch (err) {
+      console.error(`[Email Service] Resend API Error to ${to}:`, err.message);
+      return { success: false, error: err.message };
+    }
+  }
+
+  // 3. Standard SMTP transport (local dev or Render paid tiers)
   if (transporter) {
     try {
       const info = await transporter.sendMail({
