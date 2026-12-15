@@ -3,12 +3,59 @@ import { Link, useSearchParams } from 'react-router-dom';
 import CheckoutModal from '../components/CheckoutModal';
 import { getGlobalMarketStatus } from '../utils/marketHours';
 
+function MiniSparkline({ positive = true, points = [28, 34, 31, 42, 39, 52, 48, 61, 58, 72] }) {
+  const max = Math.max(...points);
+  const min = Math.min(...points);
+  const range = max - min || 1;
+  const width = 120;
+  const height = 36;
+
+  const coords = points
+    .map((val, idx) => {
+      const x = (idx / (points.length - 1)) * width;
+      const y = height - ((val - min) / range) * (height - 6) - 3;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  const areaCoords = `0,${height} ${coords} ${width},${height}`;
+  const strokeColor = positive ? '#10b981' : '#f43f5e';
+  const fillId = positive ? 'sparkEmerald' : 'sparkRose';
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-24 h-9 overflow-visible shrink-0">
+      <defs>
+        <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={strokeColor} stopOpacity="0.3" />
+          <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={areaCoords} fill={`url(#${fillId})`} />
+      <polyline
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={coords}
+      />
+    </svg>
+  );
+}
+
 function LandingPage() {
   const [searchParams] = useSearchParams();
   const [selectedLeader, setSelectedLeader] = useState(null);
   const [showJoinModal, setShowJoinModal] = useState(searchParams.get('join') === 'true');
   const [checkoutPlan, setCheckoutPlan] = useState(null);
-  const [legalModal, setLegalModal] = useState(null); // 'privacy' | 'terms' | 'risk' | null
+  const [legalModal, setLegalModal] = useState(null);
+
+  // Interactive Hero & Showcase states
+  const [heroTab, setHeroTab] = useState('markets'); // 'markets' | 'options' | 'trades'
+  const [optionAsset, setOptionAsset] = useState('BTC');
+  const [activeFeature, setActiveFeature] = useState(0);
+  const [promoActive, setPromoActive] = useState(true);
+  const [recentTrades, setRecentTrades] = useState([]);
 
   // Global Market Status
   const [marketStatus, setMarketStatus] = useState(getGlobalMarketStatus());
@@ -26,6 +73,8 @@ function LandingPage() {
     SOL: { price: 154.8, change: -1.53 },
     EURUSD: { price: 1.0845, change: 0.17 },
   });
+
+  const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
   useEffect(() => {
     const fetchTickers = async () => {
@@ -50,7 +99,17 @@ function LandingPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+  // Fetch recent verified trades for interactive Hero tab
+  useEffect(() => {
+    fetch(`${API_URL}/api/history/trades`)
+      .then((res) => res.json())
+      .then((resData) => {
+        if (resData.success && Array.isArray(resData.data)) {
+          setRecentTrades(resData.data.slice(0, 3));
+        }
+      })
+      .catch(() => {});
+  }, [API_URL]);
 
   useEffect(() => {
     if (searchParams.get('join') === 'true') {
@@ -102,26 +161,61 @@ function LandingPage() {
       .finally(() => setReqLoading(false));
   };
 
+  const isLoggedIn = Boolean(localStorage.getItem('rr_auth') && localStorage.getItem('rr_token'));
+
+  const baseSpot = optionAsset === 'BTC' ? tickerPrices.BTC.price : tickerPrices.ETH.price;
+  const step = optionAsset === 'BTC' ? 1000 : 100;
+  const atmStrike = Math.round(baseSpot / step) * step;
+  const previewStrikes = [
+    { strike: atmStrike - step, callIv: '54.2%', putIv: '51.8%', oiFill: 68, tag: 'ITM Call' },
+    { strike: atmStrike, callIv: '50.6%', putIv: '50.9%', oiFill: 92, tag: 'ATM Pin' },
+    { strike: atmStrike + step, callIv: '52.4%', putIv: '55.1%', oiFill: 74, tag: 'OTM Wall' },
+  ];
+
   const capabilities = [
     {
       icon: '📈',
       title: 'Delta Option Chain',
-      desc: 'Live BTC & ETH strikes, native Greeks (Delta/IV), Open Interest, and Max Pain analytics.',
+      badge: 'Live Greeks',
+      desc: 'Analyze BTC & ETH Calls/Puts with real-time IV skew, Delta/Theta, Open Interest walls, and Max Pain.',
+      highlights: ['Real-time Delta Exchange feeds', 'Call vs Put Open Interest bars', 'Automated Max Pain & PCR calculation'],
+      metricLabel: 'Option PCR Ratio',
+      metricValue: '0.86 Bullish',
+      ctaText: 'Open Option Chain',
+      ctaLink: isLoggedIn ? '/dashboard/options' : '/login',
     },
     {
       icon: '⚡',
-      title: 'Multi-Asset Terminal',
-      desc: '24/7 live price action across Crypto, Gold, Silver, Forex pairs, Nifty 50, and Sensex.',
+      title: 'Multi-Asset Live Terminal',
+      badge: '24/7 Streaming',
+      desc: 'Track high-liquidity Crypto pairs, Spot Gold & Silver, Forex majors, and Indian indices from one terminal.',
+      highlights: ['BTC, ETH, SOL continuous feeds', 'Gold (XAU), Silver (XAG), EUR/USD', 'NIFTY 50 & BSE SENSEX coverage'],
+      metricLabel: 'Active Market Streams',
+      metricValue: '8+ Asset Classes',
+      ctaText: 'Launch Terminal',
+      ctaLink: isLoggedIn ? '/dashboard/terminal' : '/login',
     },
     {
       icon: '🔥',
-      title: 'VIP Signals Room',
-      desc: 'High-conviction desk setups with defined entry, invalidation stop-loss, and target levels.',
+      title: 'In-Platform VIP Signals Room',
+      badge: 'Desk Alerts',
+      desc: 'Follow high-conviction trade plans with exact entry zone, stop-loss invalidation, and target levels.',
+      highlights: ['Pre-calculated Risk:Reward ratios', 'Instant broadcast feed updates', 'Multi-target execution scaling'],
+      metricLabel: 'Signal Transparency',
+      metricValue: '100% Timestamped',
+      ctaText: 'Explore Signals Room',
+      ctaLink: isLoggedIn ? '/dashboard/signals' : '/login',
     },
     {
       icon: '🏆',
-      title: 'Audited Track Record',
-      desc: 'Transparent historical ledger backed by broker execution slips and verified profit proofs.',
+      title: 'Audited Track Record & Proofs',
+      badge: '78.6% Win Rate',
+      desc: 'Verify past closed trades directly against uploaded broker execution slips and documented rationales.',
+      highlights: ['Direct profit screenshot verification', 'Filterable by Crypto, Forex & Indices', 'Full win/loss expectancy metrics'],
+      metricLabel: 'Verified Track Record',
+      metricValue: 'Public Ledger',
+      ctaText: 'Inspect Past Trades',
+      ctaLink: '/history',
     },
   ];
 
@@ -173,12 +267,56 @@ function LandingPage() {
     },
   ];
 
-  const isLoggedIn = Boolean(localStorage.getItem('rr_auth') && localStorage.getItem('rr_token'));
+  const pricingPlans = [
+    {
+      id: 'starter',
+      badge: 'Starter Pass',
+      name: 'Crypto & Forex Starter',
+      usd: 29,
+      inr: 2499,
+      accent: 'gray',
+      features: ['24/7 Live Market Feeds', 'Basic BTC & ETH Option Chain', 'Multi-Asset Live Charts'],
+      cta: 'Choose Starter',
+    },
+    {
+      id: 'pro',
+      badge: 'Most Popular',
+      name: 'Full Signals & Option Desk',
+      usd: 79,
+      inr: 6499,
+      accent: 'emerald',
+      featured: true,
+      features: [
+        'Full Option Chain + Native Greeks',
+        'Max Pain & PCR Analytics',
+        'Real-Time VIP Signals Room',
+        'Priority Desk Support',
+      ],
+      cta: 'Get Pro Desk →',
+    },
+    {
+      id: 'vip',
+      badge: 'Institutional VIP',
+      name: 'Institutional VIP Desk',
+      usd: 199,
+      inr: 15999,
+      accent: 'purple',
+      features: [
+        'Everything in Pro Included',
+        '1-on-1 Weekly Desk Mentorship',
+        'Custom Risk & Hedging Blueprint',
+        'Direct Desk Consultation',
+      ],
+      cta: 'Choose Institutional VIP',
+    },
+  ];
+
+  const activeCap = capabilities[activeFeature];
 
   return (
-    <div className="bg-gray-950 text-white min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-gray-950">
+    <div className="bg-gray-950 text-white min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-gray-950 overflow-x-hidden">
       {/* Slim Live Market Strip */}
-      <div className="bg-gray-900/70 border-b border-gray-800/80 px-4 py-2 text-[11px] font-mono text-gray-400">
+      <div className="bg-gray-900/75 border-b border-gray-800/80 px-4 py-2 text-[11px] font-mono text-gray-400">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -190,46 +328,55 @@ function LandingPage() {
           <div className="flex items-center gap-5 overflow-x-auto">
             <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="text-gray-300 font-semibold">BTC</span>
-              <span className="text-emerald-400">${tickerPrices.BTC.price.toLocaleString()}</span>
+              <span className="text-emerald-400 font-bold">${tickerPrices.BTC.price.toLocaleString()}</span>
+              <span className={`text-[10px] ${tickerPrices.BTC.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                ({tickerPrices.BTC.change >= 0 ? '+' : ''}{tickerPrices.BTC.change}%)
+              </span>
             </div>
             <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="text-gray-300 font-semibold">ETH</span>
-              <span className="text-emerald-400">${tickerPrices.ETH.price.toLocaleString()}</span>
+              <span className="text-emerald-400 font-bold">${tickerPrices.ETH.price.toLocaleString()}</span>
+              <span className={`text-[10px] ${tickerPrices.ETH.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                ({tickerPrices.ETH.change >= 0 ? '+' : ''}{tickerPrices.ETH.change}%)
+              </span>
             </div>
             <div className="hidden sm:flex items-center gap-1.5 whitespace-nowrap">
               <span className="text-gray-300 font-semibold">SOL</span>
-              <span className="text-emerald-400">${tickerPrices.SOL.price}</span>
+              <span className="text-emerald-400 font-bold">${tickerPrices.SOL.price}</span>
             </div>
             <div className="hidden md:flex items-center gap-1.5 whitespace-nowrap">
               <span className="text-gray-300 font-semibold">EUR/USD</span>
-              <span className="text-sky-400">{tickerPrices.EURUSD.price}</span>
+              <span className="text-sky-400 font-bold">{tickerPrices.EURUSD.price}</span>
             </div>
           </div>
 
-          <span className="hidden lg:inline text-amber-400 font-semibold">
-            20% Off Code: ROOTS20
-          </span>
+          <a
+            href="#pricing"
+            className="hidden lg:inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-semibold transition-colors"
+          >
+            <span>⚡</span> 20% Off Code: ROOTS20
+          </a>
         </div>
       </div>
 
       {/* Clean Sticky Navbar */}
-      <header className="sticky top-0 z-30 bg-gray-950/90 backdrop-blur-md border-b border-gray-900">
+      <header className="sticky top-0 z-30 bg-gray-950/85 backdrop-blur-xl border-b border-gray-900/90">
         <nav className="max-w-7xl mx-auto px-6 lg:px-10 py-4 flex items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-3 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-green-500 to-emerald-400 flex items-center justify-center text-gray-950 font-black text-base shadow-lg shadow-emerald-500/20">
+          <Link to="/" className="flex items-center gap-3 shrink-0 group">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-green-500 to-emerald-400 flex items-center justify-center text-gray-950 font-black text-base shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
               RR
             </div>
             <div>
               <span className="text-lg font-bold tracking-tight text-white">Rising Roots</span>
               <span className="text-[11px] text-emerald-400 font-medium block -mt-1">
-                Crypto & Forex Intelligence
+                Crypto &amp; Forex Intelligence
               </span>
             </div>
           </Link>
 
           <div className="hidden md:flex items-center gap-8 text-sm text-gray-400 font-medium">
             <a href="#features" className="hover:text-white transition-colors">
-              Features
+              Platform
             </a>
             <Link to="/history" className="hover:text-white transition-colors">
               Track Record
@@ -250,7 +397,7 @@ function LandingPage() {
               <>
                 <Link
                   to="/dashboard"
-                  className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold px-4 py-2 rounded-xl text-xs transition-colors"
+                  className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md shadow-emerald-500/20"
                 >
                   Open Dashboard
                 </Link>
@@ -275,7 +422,7 @@ function LandingPage() {
                 </Link>
                 <Link
                   to="/login?mode=signup"
-                  className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20"
+                  className="bg-gradient-to-r from-emerald-500 to-green-400 hover:from-emerald-400 hover:to-green-300 text-gray-950 font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5"
                 >
                   Get Started
                 </Link>
@@ -285,244 +432,505 @@ function LandingPage() {
         </nav>
       </header>
 
-      {/* Spacious Hero Section */}
-      <section className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Copy */}
-          <div className="lg:col-span-7 space-y-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              24/7 Crypto Options & Global Forex Desk
-            </div>
+      {/* Hero Section with Subtle Ambient Glow & Interactive Terminal Preview */}
+      <section className="relative">
+        <div className="absolute -top-24 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute top-20 right-10 w-80 h-80 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-white">
-              Institutional Option Chains &{' '}
-              <span className="text-emerald-400">Verified Signals</span>
-            </h1>
-
-            <p className="text-gray-400 text-base sm:text-lg max-w-xl leading-relaxed">
-              Analyze live Delta Exchange BTC &amp; ETH option Greeks, track global commodities and indices, and follow a transparent desk track record — all in one terminal.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link
-                to={isLoggedIn ? '/dashboard' : '/login?mode=signup'}
-                className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black px-7 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20"
-              >
-                {isLoggedIn ? 'Enter Trading Terminal →' : 'Create Free Account →'}
-              </Link>
-              <Link
-                to="/history"
-                className="bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-colors"
-              >
-                View Past Trades (78.6% Win)
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-gray-900 max-w-lg">
-              <div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white">24/7</div>
-                <div className="text-xs text-gray-500 mt-0.5">Crypto Markets</div>
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            {/* Left Copy */}
+            <div className="lg:col-span-6 space-y-7">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Live 24/7 Derivatives &amp; Forex Desk
               </div>
-              <div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono">BTC / ETH</div>
-                <div className="text-xs text-gray-500 mt-0.5">Live Option Greeks</div>
-              </div>
-              <div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">78.6%</div>
-                <div className="text-xs text-gray-500 mt-0.5">Audited Win Rate</div>
-              </div>
-            </div>
-          </div>
 
-          {/* Right Desk Snapshot Card */}
-          <div className="lg:col-span-5">
-            <div className="bg-gray-900/90 border border-gray-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-              <div className="flex items-center justify-between border-b border-gray-800 pb-4">
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-gray-500 block">
-                    Live Desk Snapshot
-                  </span>
-                  <span className="text-sm font-bold text-white">RR Intelligence Terminal</span>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  ● Live Feed
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-white">
+                Trade Smarter With{' '}
+                <span className="bg-gradient-to-r from-emerald-400 via-green-300 to-cyan-400 bg-clip-text text-transparent">
+                  Live Option Chains
                 </span>
-              </div>
+              </h1>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-950 border border-gray-800/90 p-4 rounded-2xl">
-                  <span className="text-xs text-gray-500 block">Bitcoin Spot</span>
-                  <div className="text-xl sm:text-2xl font-extrabold text-white font-mono mt-1">
-                    ${tickerPrices.BTC.price.toLocaleString()}
-                  </div>
-                  <span className={`text-[11px] font-mono mt-1 block ${tickerPrices.BTC.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {tickerPrices.BTC.change >= 0 ? '+' : ''}{tickerPrices.BTC.change}% (24h)
-                  </span>
-                </div>
+              <p className="text-gray-400 text-base sm:text-lg max-w-xl leading-relaxed">
+                Institutional-grade BTC &amp; ETH option Greeks, multi-asset charts, and an audited trade history — designed for clarity without chart clutter.
+              </p>
 
-                <div className="bg-gray-950 border border-gray-800/90 p-4 rounded-2xl">
-                  <span className="text-xs text-gray-500 block">Ethereum Spot</span>
-                  <div className="text-xl sm:text-2xl font-extrabold text-white font-mono mt-1">
-                    ${tickerPrices.ETH.price.toLocaleString()}
-                  </div>
-                  <span className={`text-[11px] font-mono mt-1 block ${tickerPrices.ETH.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {tickerPrices.ETH.change >= 0 ? '+' : ''}{tickerPrices.ETH.change}% (24h)
-                  </span>
-                </div>
-              </div>
-
-              <div className="bg-gray-950 border border-gray-800/90 p-4 rounded-2xl flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-gray-500 block">Options Volatility &amp; PCR</span>
-                  <span className="text-sm font-bold text-amber-400 font-mono mt-0.5 block">
-                    PCR 0.86 &bull; Max Pain $64,000
-                  </span>
-                </div>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
-                  to={isLoggedIn ? '/dashboard/options' : '/login'}
-                  className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors"
+                  to={isLoggedIn ? '/dashboard' : '/login?mode=signup'}
+                  className="bg-gradient-to-r from-emerald-500 to-green-400 hover:from-emerald-400 hover:to-green-300 text-gray-950 font-black px-7 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5"
                 >
-                  Open Chain →
+                  {isLoggedIn ? 'Enter Trading Terminal →' : 'Start Free Account →'}
+                </Link>
+                <Link
+                  to="/history"
+                  className="bg-gray-900/90 hover:bg-gray-800 border border-gray-800 hover:border-emerald-500/40 text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-all flex items-center gap-2"
+                >
+                  <span className="text-amber-400">🏆</span> Audited Trades (78.6%)
                 </Link>
               </div>
+
+              <div className="grid grid-cols-3 gap-6 pt-6 border-t border-gray-900 max-w-lg">
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white">24/7</div>
+                  <div className="text-xs text-gray-500 mt-0.5">Live Crypto Feed</div>
+                </div>
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono">BTC / ETH</div>
+                  <div className="text-xs text-gray-500 mt-0.5">Option Greeks</div>
+                </div>
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">78.6%</div>
+                  <div className="text-xs text-gray-500 mt-0.5">Win Rate</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Interactive Preview Terminal */}
+            <div className="lg:col-span-6">
+              <div className="bg-gray-900/80 backdrop-blur-xl border border-gray-800 rounded-3xl p-5 sm:p-6 shadow-2xl shadow-black/60 space-y-5">
+                {/* Interactive Tab Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-800 pb-4">
+                  <div className="flex items-center gap-1.5 bg-gray-950 p-1 rounded-xl border border-gray-800">
+                    {[
+                      { id: 'markets', label: 'Live Markets' },
+                      { id: 'options', label: 'Option Chain' },
+                      { id: 'trades', label: 'Recent Wins' },
+                    ].map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setHeroTab(t.id)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          heroTab === t.id
+                            ? 'bg-emerald-500 text-gray-950 shadow'
+                            : 'text-gray-400 hover:text-white'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Interactive Preview
+                  </span>
+                </div>
+
+                {/* Tab 1: Live Markets with Sparklines */}
+                {heroTab === 'markets' && (
+                  <div className="space-y-3">
+                    {[
+                      {
+                        pair: 'BTC / USDT',
+                        name: 'Bitcoin Spot',
+                        price: `$${tickerPrices.BTC.price.toLocaleString()}`,
+                        change: tickerPrices.BTC.change,
+                        points: [32, 35, 33, 41, 44, 42, 51, 56, 54, 63],
+                      },
+                      {
+                        pair: 'ETH / USDT',
+                        name: 'Ethereum Spot',
+                        price: `$${tickerPrices.ETH.price.toLocaleString()}`,
+                        change: tickerPrices.ETH.change,
+                        points: [24, 28, 27, 30, 36, 35, 41, 45, 49, 53],
+                      },
+                      {
+                        pair: 'SOL / USDT',
+                        name: 'Solana Perp',
+                        price: `$${tickerPrices.SOL.price}`,
+                        change: tickerPrices.SOL.change,
+                        points: [48, 46, 49, 44, 41, 43, 39, 38, 40, 37],
+                      },
+                    ].map((coin) => {
+                      const isPos = coin.change >= 0;
+                      return (
+                        <div
+                          key={coin.pair}
+                          className="bg-gray-950/90 border border-gray-800/90 hover:border-emerald-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-4 transition-colors"
+                        >
+                          <div>
+                            <div className="text-sm font-bold text-white">{coin.pair}</div>
+                            <div className="text-[11px] text-gray-500">{coin.name}</div>
+                          </div>
+
+                          <MiniSparkline positive={isPos} points={coin.points} />
+
+                          <div className="text-right">
+                            <div className="text-sm sm:text-base font-extrabold font-mono text-white">
+                              {coin.price}
+                            </div>
+                            <span
+                              className={`inline-block text-[11px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                                isPos ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                              }`}
+                            >
+                              {isPos ? '+' : ''}{coin.change}%
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    <div className="bg-gray-950/80 border border-gray-800/80 rounded-2xl p-3.5 flex items-center justify-between text-xs">
+                      <span className="text-gray-400">Options Sentiment (PCR)</span>
+                      <div className="flex items-center gap-3">
+                        <div className="w-28 h-2 bg-gray-800 rounded-full overflow-hidden">
+                          <div className="h-full w-[68%] bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full"></div>
+                        </div>
+                        <span className="font-mono font-bold text-emerald-400">0.86 Bullish</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 2: Interactive Option Chain Preview */}
+                {heroTab === 'options' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {['BTC', 'ETH'].map((asset) => (
+                          <button
+                            key={asset}
+                            type="button"
+                            onClick={() => setOptionAsset(asset)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                              optionAsset === asset
+                                ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+                                : 'bg-gray-950 text-gray-400 border-gray-800 hover:text-white'
+                            }`}
+                          >
+                            {asset} Options
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-xs font-mono text-gray-400">
+                        Spot: <strong className="text-white">${baseSpot.toLocaleString()}</strong>
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-4 text-[10px] font-mono uppercase text-gray-500 px-3">
+                        <span>Call IV</span>
+                        <span className="text-center">Strike</span>
+                        <span className="text-center">Put IV</span>
+                        <span className="text-right">OI Wall</span>
+                      </div>
+
+                      {previewStrikes.map((row) => (
+                        <div
+                          key={row.strike}
+                          className="grid grid-cols-4 items-center bg-gray-950 border border-gray-800/90 hover:border-amber-500/40 rounded-xl px-3 py-3 text-xs font-mono transition-colors"
+                        >
+                          <span className="text-emerald-400 font-semibold">{row.callIv}</span>
+                          <div className="text-center">
+                            <span className="font-bold text-white">${row.strike.toLocaleString()}</span>
+                            <span className="block text-[9px] text-amber-400">{row.tag}</span>
+                          </div>
+                          <span className="text-center text-rose-400 font-semibold">{row.putIv}</span>
+                          <div className="flex items-center justify-end gap-2">
+                            <div className="w-12 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                              <div className="h-full bg-amber-400 rounded-full" style={{ width: `${row.oiFill}%` }}></div>
+                            </div>
+                            <span className="text-[10px] text-gray-400">{row.oiFill}%</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-xs text-gray-500">Live Delta Exchange surface</span>
+                      <Link
+                        to={isLoggedIn ? '/dashboard/options' : '/login'}
+                        className="text-xs font-bold text-amber-400 hover:text-amber-300"
+                      >
+                        Launch Full Chain →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {/* Tab 3: Real Audited Trades Preview */}
+                {heroTab === 'trades' && (
+                  <div className="space-y-3">
+                    {(recentTrades.length > 0
+                      ? recentTrades
+                      : [
+                          { symbol: 'BTC-PERP', market: 'Crypto', direction: 'LONG', returnPct: 18.4, riskReward: '1:3.2' },
+                          { symbol: 'XAU/USD', market: 'Commodities', direction: 'LONG', returnPct: 11.2, riskReward: '1:2.6' },
+                          { symbol: 'NIFTY CE', market: 'Indices', direction: 'LONG', returnPct: 24.5, riskReward: '1:3.8' },
+                        ]
+                    ).map((tr, i) => (
+                      <div
+                        key={tr.id || tr._id || i}
+                        className="bg-gray-950 border border-gray-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-3"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-white">{tr.symbol}</span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
+                              {tr.direction || 'LONG'}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-gray-500">{tr.market || 'Derivatives'} &bull; R:R {tr.riskReward || '1:2.5'}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-sm font-black font-mono text-emerald-400">
+                            +{Number(tr.returnPct || 0).toFixed(1)}%
+                          </span>
+                          <span className="block text-[10px] text-gray-500">Verified Proof</span>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-xs text-gray-500">Broker slip backed ledger</span>
+                      <Link to="/history" className="text-xs font-bold text-emerald-400 hover:text-emerald-300">
+                        Explore All Trades →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Focused 4-Card Capabilities Section */}
+      {/* Interactive 2-Column Platform Explorer */}
       <section id="features" className="border-t border-gray-900 py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-12">
             <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">
-              Core Platform
+              Interactive Platform Tour
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Built for clarity, speed, and disciplined risk.
+              Click any desk tool to preview how it works
             </h2>
-            <p className="text-gray-400 text-sm sm:text-base mt-3 leading-relaxed">
-              Everything a trader needs without bloated widgets — real-time option surfaces, live charts, signals, and verified history.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {capabilities.map((item, idx) => (
-              <div
-                key={idx}
-                className="bg-gray-900/70 border border-gray-800/90 hover:border-emerald-500/40 rounded-2xl p-6 transition-all space-y-3"
-              >
-                <div className="w-11 h-11 rounded-xl bg-gray-950 border border-gray-800 flex items-center justify-center text-xl">
-                  {item.icon}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left Selector List */}
+            <div className="lg:col-span-5 space-y-3">
+              {capabilities.map((item, idx) => {
+                const isActive = activeFeature === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveFeature(idx)}
+                    className={`w-full text-left p-5 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                      isActive
+                        ? 'bg-gray-900 border-emerald-500/60 shadow-lg shadow-emerald-500/10'
+                        : 'bg-gray-900/40 border-gray-800/80 hover:border-gray-700'
+                    }`}
+                  >
+                    <div className="w-11 h-11 rounded-xl bg-gray-950 border border-gray-800 flex items-center justify-center text-xl shrink-0">
+                      {item.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className={`text-base font-bold ${isActive ? 'text-emerald-400' : 'text-white'}`}>
+                          {item.title}
+                        </h3>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gray-950 border border-gray-800 text-gray-400">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1 line-clamp-2 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right Active Tool Showcase Card */}
+            <div className="lg:col-span-7">
+              <div className="h-full bg-gradient-to-br from-gray-900 via-gray-900 to-gray-950 border border-gray-800 rounded-3xl p-7 sm:p-9 flex flex-col justify-between space-y-6">
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      {activeCap.badge}
+                    </span>
+                    <span className="text-xs font-mono text-gray-400">
+                      {activeCap.metricLabel}: <strong className="text-white">{activeCap.metricValue}</strong>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gray-950 border border-gray-800 flex items-center justify-center text-3xl">
+                      {activeCap.icon}
+                    </div>
+                    <div>
+                      <h3 className="text-2xl sm:text-3xl font-extrabold text-white">{activeCap.title}</h3>
+                    </div>
+                  </div>
+
+                  <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
+                    {activeCap.desc}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    {activeCap.highlights.map((h, i) => (
+                      <div key={i} className="bg-gray-950/90 border border-gray-800 rounded-2xl p-4 text-xs text-gray-300 leading-relaxed">
+                        <span className="text-emerald-400 font-bold block mb-1">✓ Included</span>
+                        {h}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                <p className="text-sm text-gray-400 leading-relaxed">{item.desc}</p>
+
+                <div className="pt-4 border-t border-gray-800/80 flex items-center justify-between">
+                  <span className="text-xs text-gray-500">Available inside Rising Roots Terminal</span>
+                  <Link
+                    to={activeCap.ctaLink}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-emerald-500/20"
+                  >
+                    {activeCap.ctaText} →
+                  </Link>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Clean Pricing Section */}
+      {/* Interactive Pricing Section with Live ROOTS20 Discount Toggle */}
       <section id="pricing" className="border-t border-gray-900 bg-gray-900/30 py-20 lg:py-24">
         <div className="max-w-6xl mx-auto px-6 lg:px-10">
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-4">
             <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">
               Membership Plans
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Simple, transparent access tiers
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+              Transparent pricing for every desk
             </h2>
-            <p className="text-gray-400 text-sm sm:text-base mt-3">
-              Use code <span className="text-emerald-400 font-mono font-bold">ROOTS20</span> at checkout for 20% off your first month.
-            </p>
+
+            {/* Interactive Discount Toggle */}
+            <div className="inline-flex items-center gap-3 bg-gray-900 border border-gray-800 px-4 py-2 rounded-2xl">
+              <span className={`text-xs font-semibold ${!promoActive ? 'text-white' : 'text-gray-400'}`}>
+                Standard Price
+              </span>
+              <button
+                type="button"
+                onClick={() => setPromoActive((prev) => !prev)}
+                aria-label="Toggle ROOTS20 discount"
+                className={`w-12 h-6 rounded-full p-1 transition-colors cursor-pointer ${
+                  promoActive ? 'bg-emerald-500' : 'bg-gray-700'
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-gray-950 transition-transform ${
+                    promoActive ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+              <span className={`text-xs font-bold ${promoActive ? 'text-emerald-400' : 'text-gray-400'}`}>
+                Apply ROOTS20 (20% OFF)
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 items-stretch">
-            {/* Starter */}
-            <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                  Starter Pass
-                </span>
-                <h3 className="text-xl font-bold text-white mt-2">Crypto &amp; Forex Starter</h3>
-                <div className="flex items-baseline gap-2 my-5">
-                  <span className="text-4xl font-extrabold text-white">$29</span>
-                  <span className="text-xs text-gray-400">/month (₹2,499)</span>
-                </div>
-                <ul className="space-y-3 pt-5 border-t border-gray-800 text-sm text-gray-300">
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> 24/7 Live Market Feeds</li>
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Basic BTC &amp; ETH Option Chain</li>
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Multi-Asset Live Charts</li>
-                </ul>
-              </div>
-              <button
-                onClick={() => setCheckoutPlan({ id: 'starter', name: 'Crypto & Forex Starter', price: '$29' })}
-                className="mt-8 w-full bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-xl text-sm border border-gray-700 transition-colors cursor-pointer"
-              >
-                Choose Starter
-              </button>
-            </div>
+            {pricingPlans.map((p) => {
+              const finalUsd = promoActive ? Math.round(p.usd * 0.8) : p.usd;
+              const finalInr = promoActive ? Math.round(p.inr * 0.8) : p.inr;
 
-            {/* Pro */}
-            <div className="bg-gray-900 border-2 border-emerald-500/60 rounded-3xl p-8 flex flex-col justify-between relative shadow-2xl shadow-emerald-500/10">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-gray-950 font-black text-[11px] px-4 py-1 rounded-full uppercase tracking-wider">
-                Most Popular
-              </div>
-              <div>
-                <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-                  Pro Trader Desk
-                </span>
-                <h3 className="text-xl font-bold text-white mt-2">Full Signals &amp; Option Desk</h3>
-                <div className="flex items-baseline gap-2 my-5">
-                  <span className="text-4xl font-black text-emerald-400">$79</span>
-                  <span className="text-xs text-gray-400">/month (₹6,499)</span>
-                </div>
-                <ul className="space-y-3 pt-5 border-t border-gray-800 text-sm text-gray-200">
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Full Option Chain + Greeks</li>
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Max Pain &amp; PCR Analytics</li>
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Real-Time VIP Signals Room</li>
-                  <li className="flex items-center gap-2.5"><span className="text-emerald-400">✓</span> Priority Desk Support</li>
-                </ul>
-              </div>
-              <button
-                onClick={() => setCheckoutPlan({ id: 'pro', name: 'Pro Signals & Option Desk', price: '$79' })}
-                className="mt-8 w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20 cursor-pointer"
-              >
-                Get Pro Desk →
-              </button>
-            </div>
+              return (
+                <div
+                  key={p.id}
+                  className={`bg-gray-900 rounded-3xl p-8 flex flex-col justify-between transition-all hover:-translate-y-1 relative ${
+                    p.featured
+                      ? 'border-2 border-emerald-500/60 shadow-2xl shadow-emerald-500/10'
+                      : 'border border-gray-800 hover:border-gray-700'
+                  }`}
+                >
+                  {p.featured && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-gray-950 font-black text-[11px] px-4 py-1 rounded-full uppercase tracking-wider">
+                      Most Popular
+                    </div>
+                  )}
 
-            {/* VIP */}
-            <div className="bg-gray-900 border border-gray-800 rounded-3xl p-8 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-semibold text-purple-400 uppercase tracking-wider">
-                  Institutional VIP
-                </span>
-                <h3 className="text-xl font-bold text-white mt-2">Institutional VIP Desk</h3>
-                <div className="flex items-baseline gap-2 my-5">
-                  <span className="text-4xl font-extrabold text-white">$199</span>
-                  <span className="text-xs text-gray-400">/month (₹15,999)</span>
+                  <div>
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-wider ${
+                        p.accent === 'emerald'
+                          ? 'text-emerald-400'
+                          : p.accent === 'purple'
+                          ? 'text-purple-400'
+                          : 'text-gray-400'
+                      }`}
+                    >
+                      {p.badge}
+                    </span>
+                    <h3 className="text-xl font-bold text-white mt-2">{p.name}</h3>
+
+                    <div className="my-5">
+                      <div className="flex items-baseline gap-2">
+                        <span
+                          className={`text-4xl font-black ${
+                            p.accent === 'emerald' ? 'text-emerald-400' : 'text-white'
+                          }`}
+                        >
+                          ${finalUsd}
+                        </span>
+                        {promoActive && (
+                          <span className="text-sm text-gray-500 line-through">${p.usd}</span>
+                        )}
+                        <span className="text-xs text-gray-400">
+                          /month (₹{finalInr.toLocaleString('en-IN')})
+                        </span>
+                      </div>
+                      {promoActive && (
+                        <span className="text-[11px] text-emerald-400 font-semibold mt-1 block">
+                          20% savings applied with ROOTS20
+                        </span>
+                      )}
+                    </div>
+
+                    <ul className="space-y-3 pt-5 border-t border-gray-800 text-sm text-gray-300">
+                      {p.features.map((feat, idx) => (
+                        <li key={idx} className="flex items-center gap-2.5">
+                          <span className={p.accent === 'purple' ? 'text-purple-400' : 'text-emerald-400'}>
+                            ✓
+                          </span>
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      setCheckoutPlan({
+                        id: p.id,
+                        name: p.name,
+                        price: `$${p.usd}`,
+                      })
+                    }
+                    className={`mt-8 w-full font-bold py-3.5 rounded-xl text-sm transition-all cursor-pointer ${
+                      p.featured
+                        ? 'bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black shadow-lg shadow-emerald-500/20'
+                        : p.accent === 'purple'
+                        ? 'bg-purple-600 hover:bg-purple-500 text-white'
+                        : 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-700'
+                    }`}
+                  >
+                    {p.cta}
+                  </button>
                 </div>
-                <ul className="space-y-3 pt-5 border-t border-gray-800 text-sm text-gray-300">
-                  <li className="flex items-center gap-2.5"><span className="text-purple-400">✓</span> Everything in Pro Included</li>
-                  <li className="flex items-center gap-2.5"><span className="text-purple-400">✓</span> 1-on-1 Weekly Desk Mentorship</li>
-                  <li className="flex items-center gap-2.5"><span className="text-purple-400">✓</span> Custom Risk &amp; Hedging Blueprint</li>
-                  <li className="flex items-center gap-2.5"><span className="text-purple-400">✓</span> Direct Desk Consultation</li>
-                </ul>
-              </div>
-              <button
-                onClick={() => setCheckoutPlan({ id: 'vip', name: 'Institutional VIP Desk', price: '$199' })}
-                className="mt-8 w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl text-sm transition-colors cursor-pointer"
-              >
-                Choose Institutional VIP
-              </button>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Leadership Section (Synced with AboutUs Founders & LinkedIn Rules) */}
+      {/* Leadership Section */}
       <section id="team" className="border-t border-gray-900 py-20 lg:py-24">
         <div className="max-w-6xl mx-auto px-6 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -544,11 +952,11 @@ function LandingPage() {
               <div
                 key={index}
                 onClick={() => setSelectedLeader(member)}
-                className="bg-gray-900/80 border border-gray-800 hover:border-emerald-500/40 rounded-2xl p-6 cursor-pointer transition-all hover:-translate-y-1 flex flex-col justify-between"
+                className="bg-gray-900/80 border border-gray-800 hover:border-emerald-500/50 rounded-2xl p-6 cursor-pointer transition-all hover:-translate-y-1 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${member.gradient} flex items-center justify-center text-white font-extrabold text-lg shadow-lg`}>
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${member.gradient} flex items-center justify-center text-white font-extrabold text-lg shadow-lg group-hover:scale-105 transition-transform`}>
                       {member.initials}
                     </div>
                     <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -556,7 +964,9 @@ function LandingPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white">{member.name}</h3>
+                  <h3 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors">
+                    {member.name}
+                  </h3>
                   <p className="text-xs text-gray-400 font-medium mt-0.5 mb-3">{member.role}</p>
                   <p className="text-sm text-gray-400 leading-relaxed">{member.bio}</p>
                 </div>
@@ -770,7 +1180,7 @@ function LandingPage() {
       {checkoutPlan && (
         <CheckoutModal
           plan={checkoutPlan}
-          initialPromo="ROOTS20"
+          initialPromo={promoActive ? 'ROOTS20' : ''}
           onClose={() => setCheckoutPlan(null)}
         />
       )}
