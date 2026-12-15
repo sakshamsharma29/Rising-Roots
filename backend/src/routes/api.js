@@ -28,6 +28,8 @@ import {
   submitQuery,
   getAllQueries,
   updateQueryStatus,
+  replyToQuery,
+  deleteQuery,
 } from '../controllers/queryController.js';
 import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 
@@ -67,5 +69,7 @@ router.get('/delta/options', getDeltaOptionsHandler);
 router.post('/queries', submitQuery);
 router.get('/queries', authenticateToken, requireAdmin, getAllQueries);
 router.patch('/queries/:id', authenticateToken, requireAdmin, updateQueryStatus);
+router.post('/queries/:id/reply', authenticateToken, requireAdmin, replyToQuery);
+router.delete('/queries/:id', authenticateToken, requireAdmin, deleteQuery);
 
 export default router;

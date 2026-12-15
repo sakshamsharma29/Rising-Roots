@@ -20,6 +20,7 @@ import TradeHistory from './pages/TradeHistory';
 import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
 import PrivacyPolicy from './pages/PrivacyPolicy';
+import QueriesInbox from './pages/QueriesInbox';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 
@@ -76,6 +77,7 @@ function ProtectedLayout() {
               <Route path="/about" element={<AboutUs />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/contact" element={<ContactUs />} />
+              <Route path="/queries" element={<QueriesInbox />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>

@@ -1,5 +1,9 @@
 import QueryMessage from '../models/QueryMessage.js';
-import { sendQueryConfirmationEmail, sendAdminAlertEmail } from '../services/emailService.js';
+import {
+  sendQueryConfirmationEmail,
+  sendQueryReplyEmail,
+  sendAdminAlertEmail,
+} from '../services/emailService.js';
 
 // 1. Submit Query (Public Endpoint)
 export const submitQuery = async (req, res) => {
@@ -121,5 +125,70 @@ export const updateQueryStatus = async (req, res) => {
   } catch (err) {
     console.error('Error updating query:', err);
     res.status(500).json({ success: false, message: 'Failed to update query.' });
+  }
+};
+
+// 4. Send Email Reply to Query Sender (Admin Protected)
+export const replyToQuery = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { replyMessage, status = 'Contacted' } = req.body;
+
+    if (!replyMessage || !replyMessage.trim()) {
+      return res.status(400).json({ success: false, message: 'Reply message cannot be empty.' });
+    }
+
+    const query = await QueryMessage.findById(id);
+    if (!query) {
+      return res.status(404).json({ success: false, message: 'Query not found.' });
+    }
+
+    const emailResult = await sendQueryReplyEmail({
+      to: query.email,
+      name: query.name,
+      subject: query.subject,
+      originalMessage: query.message,
+      replyMessage: replyMessage.trim(),
+    });
+
+    if (!emailResult?.success) {
+      return res.status(502).json({
+        success: false,
+        message: emailResult?.error || 'Failed to dispatch email reply. Check email service logs.',
+      });
+    }
+
+    const validStatuses = ['New', 'Contacted', 'Resolved'];
+    query.status = validStatuses.includes(status) ? status : 'Contacted';
+
+    const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const replyLog = `[Replied via Email on ${timestamp}]: ${replyMessage.trim()}`;
+    query.adminNotes = query.adminNotes ? `${query.adminNotes}\n\n${replyLog}` : replyLog;
+
+    await query.save();
+
+    res.json({
+      success: true,
+      message: `Reply emailed to ${query.email} successfully.`,
+      data: query,
+    });
+  } catch (err) {
+    console.error('Error replying to query:', err);
+    res.status(500).json({ success: false, message: 'Failed to send reply.' });
+  }
+};
+
+// 5. Delete Query (Admin Protected)
+export const deleteQuery = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await QueryMessage.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Query not found.' });
+    }
+    res.json({ success: true, message: 'Query deleted successfully.' });
+  } catch (err) {
+    console.error('Error deleting query:', err);
+    res.status(500).json({ success: false, message: 'Failed to delete query.' });
   }
 };

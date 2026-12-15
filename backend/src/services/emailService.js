@@ -69,10 +69,6 @@ const buildBrandedEmailHtml = ({ title, preheader, badge, badgeColor, contentHtm
   <title>${title}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0b0f17; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #e2e8f0; line-height: 1.6;">
-  <div style="display: none; font-size: 1px; color: #0b0f17; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden;">
-    ${preheader || title}
-  </div>
-
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0b0f17; min-height: 100vh; padding: 30px 15px;">
     <tr>
       <td align="center">
@@ -123,8 +119,8 @@ const buildBrandedEmailHtml = ({ title, preheader, badge, badgeColor, contentHtm
           <!-- Security Notice -->
           <tr>
             <td style="background-color: #0d131f; padding: 20px 32px; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b; line-height: 1.6;">
-              <strong style="color: #94a3b8;">Trading Desk Security:</strong>
-              Rising Roots administrators will never ask for your private password or 2FA seed phrase. All institutional updates are signed and dispatched strictly through this dedicated application email.
+              <strong style="color: #94a3b8;">Account Notice:</strong>
+              Rising Roots team members will never ask for your private login details over email or phone. Official platform notices are sent only from this desk address.
             </td>
           </tr>
 
@@ -417,11 +413,54 @@ export const sendQueryConfirmationEmail = async ({ to, name, subject }) => {
 };
 
 /**
- * 5. Admin Notification Alert (Dispatched to ADMIN_EMAIL)
+ * 5. Admin Reply to User Query
  */
-export const sendAdminAlertEmail = async ({ alertType, title, detailsHtml }) => {
+export const sendQueryReplyEmail = async ({ to, name, subject, originalMessage, replyMessage }) => {
+  const escapedReply = String(replyMessage || '').replace(/\n/g, '<br/>');
+  const contentHtml = `
+    <p>Dear <strong>${name}</strong>,</p>
+    <p>Thank you for reaching out to <strong>Rising Roots Trading Desk</strong> regarding <strong>"${subject || 'your inquiry'}"</strong>. Here is the response from our desk team:</p>
+
+    <div style="background-color: #1a2234; border-left: 3px solid #10b981; border-radius: 6px; padding: 18px; margin: 20px 0; color: #f8fafc; font-size: 14px; line-height: 1.7;">
+      ${escapedReply}
+    </div>
+
+    ${originalMessage ? `
+    <div style="background-color: #0d131f; border: 1px solid #1f2937; border-radius: 6px; padding: 14px; margin: 16px 0;">
+      <div style="font-size: 11px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">Your Original Message:</div>
+      <div style="font-size: 13px; color: #94a3b8; font-style: italic;">"${originalMessage}"</div>
+    </div>` : ''}
+
+    <p>If you have any follow-up questions, simply reply directly to this email or submit another inquiry inside the portal.</p>
+  `;
+
+  const html = buildBrandedEmailHtml({
+    title: `Response: ${subject || 'Your Rising Roots Inquiry'}`,
+    badge: 'Desk Reply',
+    badgeColor: '#10b981',
+    contentHtml,
+    ctaText: 'Open Rising Roots',
+    ctaUrl: APP_URL,
+  });
+
+  return sendEmail({
+    to,
+    subject: `Re: ${subject || 'Your Inquiry'} — Rising Roots Desk`,
+    html,
+    text: `Hello ${name},\n\nResponse from Rising Roots Desk:\n${replyMessage}\n\nVisit: ${APP_URL}`,
+  });
+};
+
+/**
+ * 6. Admin Notification Alert (Dispatched to ADMIN_EMAIL)
+ */
+export const sendAdminAlertEmail = async ({ alertType, title, detailsHtml, targetPath }) => {
   const adminRecipient = ADMIN_EMAIL;
   if (!adminRecipient) return;
+
+  const destinationPath =
+    targetPath ||
+    (alertType && alertType.toLowerCase().includes('inquiry') ? '/dashboard/queries' : '/dashboard/members');
 
   const contentHtml = `
     <p>Desk Administrator,</p>
@@ -438,19 +477,18 @@ export const sendAdminAlertEmail = async ({ alertType, title, detailsHtml }) => 
 
   const html = buildBrandedEmailHtml({
     title: title || 'Rising Roots Desk Alert',
-    preheader: `Admin Alert: ${alertType || 'System Event'}`,
     badge: alertType || 'Admin Alert',
     badgeColor: '#f59e0b',
     contentHtml,
     ctaText: 'Open Admin Portal',
-    ctaUrl: `${APP_URL}/members`,
+    ctaUrl: `${APP_URL}${destinationPath}`,
   });
 
   return sendEmail({
     to: adminRecipient,
     subject: `[Desk Alert] ${title || alertType || 'New Operational Event'}`,
     html,
-    text: `Admin Alert: ${title}. Open portal: ${APP_URL}/members`,
+    text: `Admin Alert: ${title}. Open portal: ${APP_URL}${destinationPath}`,
   });
 };
 
@@ -460,5 +498,6 @@ export default {
   sendKycApprovedEmail,
   sendKycRejectedEmail,
   sendQueryConfirmationEmail,
+  sendQueryReplyEmail,
   sendAdminAlertEmail,
 };
