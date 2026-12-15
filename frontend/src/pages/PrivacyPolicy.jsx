@@ -180,14 +180,12 @@ export default function PrivacyPolicy() {
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://wa.me/919999999999?text=Hello%20Rising%20Roots%20Compliance,%20I%20have%20a%20query%20regarding%20Privacy%20Policy%20and%20KYC."
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/contact"
               className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold px-5 py-2.5 rounded-xl text-xs transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-2"
             >
-              <span>💬</span> Chat with Compliance Desk
-            </a>
+              <span>💬</span> Contact Compliance Desk →
+            </Link>
           </div>
         </div>
       </main>

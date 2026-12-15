@@ -109,18 +109,16 @@ export default function ContactUs() {
           {/* Left Column: Direct Contact Info */}
           <div className="space-y-4">
             <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl space-y-3">
-              <span className="text-2xl block">💬</span>
-              <h3 className="text-sm font-bold text-white">Direct WhatsApp Desk</h3>
+              <span className="text-2xl block">✉️</span>
+              <h3 className="text-sm font-bold text-white">Official Desk Email</h3>
               <p className="text-xs text-gray-400">
-                Instant priority response for active members and subscribers.
+                Direct support for onboarding, KYC reviews, and membership queries.
               </p>
               <a
-                href="https://wa.me/919876543210?text=Hi%20Rising%20Roots%20Desk,%20I%20have%20a%20query%20regarding%20membership"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition-all"
+                href="mailto:risingroots.desk@gmail.com?subject=Rising%20Roots%20Desk%20Inquiry"
+                className="inline-flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold transition-all font-mono"
               >
-                <span>Chat on WhatsApp →</span>
+                <span>risingroots.desk@gmail.com →</span>
               </a>
             </div>
 

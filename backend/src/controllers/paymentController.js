@@ -42,9 +42,16 @@ export const verifyPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Payment verification failed. Missing order or payment ID.' });
     }
 
-    // Enforce HMAC signature verification whenever live RAZORPAY_KEY_SECRET is configured
+    // Enforce live Razorpay HMAC verification unless explicitly running in local simulation mode
     const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (razorpaySecret) {
+    if (!razorpaySecret) {
+      if (process.env.ALLOW_SIMULATED_PAYMENTS !== 'true') {
+        return res.status(503).json({
+          success: false,
+          message: 'Automated payment gateway is not enabled yet. Submit a plan activation inquiry and our team will share your payment link.',
+        });
+      }
+    } else {
       if (!signature) {
         return res.status(400).json({ success: false, message: 'Missing payment cryptographic signature.' });
       }
@@ -114,6 +121,21 @@ export const verifyPayment = async (req, res) => {
 // Webhook listener (Payment Gateway Event)
 export const handleWebhook = async (req, res) => {
   try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      return res.status(503).json({ success: false, message: 'Payment webhook secret is not configured.' });
+    }
+
+    const signature = req.headers['x-razorpay-signature'];
+    const expected = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(JSON.stringify(req.body))
+      .digest('hex');
+
+    if (!signature || signature !== expected) {
+      return res.status(401).json({ success: false, message: 'Invalid webhook signature.' });
+    }
+
     const event = req.body;
     console.log('💳 Payment Webhook Received:', event.event || event.type || 'payment.captured');
 
