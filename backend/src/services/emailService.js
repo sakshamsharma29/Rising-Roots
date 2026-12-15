@@ -362,14 +362,14 @@ export const sendKycRejectedEmail = async ({ to, name, idType, reason }) => {
     badgeColor: '#ef4444',
     contentHtml,
     ctaText: 'Update KYC Document',
-    ctaUrl: `${APP_URL}/profile`,
+    ctaUrl: `${APP_URL}/dashboard/profile`,
   });
 
   return sendEmail({
     to,
     subject: 'Action Required: KYC Verification Update — Rising Roots Desk',
     html,
-    text: `Notice for ${name}: Your KYC requires re-submission. Reason: ${rejectionReason}. Update document: ${APP_URL}/profile`,
+    text: `Notice for ${name}: Your KYC requires re-submission. Reason: ${rejectionReason}. Update document: ${APP_URL}/dashboard/profile`,
   });
 };
 

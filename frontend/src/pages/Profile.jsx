@@ -16,6 +16,16 @@ function Profile() {
   const [saved, setSaved] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState('');
 
+  // KYC Re-submission States
+  const [idType, setIdType] = useState(initialUser.idType || 'PAN Card');
+  const [idNumber, setIdNumber] = useState(initialUser.idNumber || '');
+  const [idDocumentUrl, setIdDocumentUrl] = useState(initialUser.idDocumentUrl || '');
+  const [idDocumentBackUrl, setIdDocumentBackUrl] = useState(initialUser.idDocumentBackUrl || '');
+  const [idFileName, setIdFileName] = useState('');
+  const [idBackFileName, setIdBackFileName] = useState('');
+  const [kycSubmitting, setKycSubmitting] = useState(false);
+  const [kycMsg, setKycMsg] = useState(null);
+
   // Fetch latest authenticated user details from API
   useEffect(() => {
     if (!token) return;
@@ -32,6 +42,11 @@ function Profile() {
           if (data.user.name) setName(data.user.name);
           if (data.user.phone) setPhone(data.user.phone);
           if (data.user.city) setCity(data.user.city);
+          if (data.user.idType) setIdType(data.user.idType);
+          if (data.user.idNumber) setIdNumber(data.user.idNumber);
+          if (data.user.idDocumentUrl) setIdDocumentUrl(data.user.idDocumentUrl);
+          if (data.user.idDocumentBackUrl) setIdDocumentBackUrl(data.user.idDocumentBackUrl);
+          localStorage.setItem('rr_auth', JSON.stringify({ ...initialUser, ...data.user }));
         }
       })
       .catch(() => {});
@@ -93,6 +108,74 @@ function Profile() {
       setPasswordMsg('Server unreachable while updating password.');
     }
     setTimeout(() => setPasswordMsg(''), 4000);
+  };
+
+  const handleKycFileUpload = (e, isBack = false) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 8 * 1024 * 1024) {
+      setKycMsg({ type: 'error', text: 'Document file size must be under 8MB.' });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (isBack) {
+        setIdDocumentBackUrl(reader.result);
+        setIdBackFileName(file.name);
+      } else {
+        setIdDocumentUrl(reader.result);
+        setIdFileName(file.name);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmitKyc = async (e) => {
+    e.preventDefault();
+    if (!idNumber.trim()) {
+      setKycMsg({ type: 'error', text: 'Government ID number is required.' });
+      return;
+    }
+
+    setKycSubmitting(true);
+    setKycMsg(null);
+    try {
+      const res = await fetch(`${API_URL}/api/auth/kyc`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: JSON.stringify({
+          idType,
+          idNumber: idNumber.toUpperCase().trim(),
+          idDocumentUrl,
+          idDocumentBackUrl,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        const updated = {
+          ...user,
+          ...data.user,
+          kycStatus: 'Pending',
+          kycRejectionReason: '',
+          idDocumentUrl,
+          idDocumentBackUrl,
+        };
+        localStorage.setItem('rr_auth', JSON.stringify(updated));
+        setUser(updated);
+        setKycMsg({ type: 'success', text: 'KYC documents submitted! Status is now Pending Review.' });
+      } else {
+        setKycMsg({ type: 'error', text: data.message || 'Failed to submit KYC.' });
+      }
+    } catch (err) {
+      setKycMsg({ type: 'error', text: 'Network error submitting KYC documents.' });
+    } finally {
+      setKycSubmitting(false);
+    }
   };
 
   const getInitials = () => {
@@ -214,6 +297,140 @@ function Profile() {
             Save Profile Details
           </button>
         </div>
+      </form>
+
+      {/* KYC Verification & Re-submission */}
+      <form onSubmit={handleSubmitKyc} className="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-3">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <span>🪪</span> Government ID & KYC Verification
+          </h3>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-auto ${
+              user.kycStatus === 'Verified'
+                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                : user.kycStatus === 'Rejected'
+                ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+            }`}
+          >
+            {user.kycStatus === 'Verified'
+              ? '✓ Verified'
+              : user.kycStatus === 'Rejected'
+              ? '✕ Rejected — Re-upload Required'
+              : '⏳ Pending Review'}
+          </span>
+        </div>
+
+        {user.kycStatus === 'Rejected' && (
+          <div className="bg-rose-950/30 border border-rose-500/30 rounded-xl p-4 text-xs text-rose-200 space-y-1">
+            <div className="font-bold text-rose-400 uppercase tracking-wider">Compliance Rejection Reason</div>
+            <p className="italic">
+              "{user.kycRejectionReason || 'Document image was blurry, truncated, or mismatched registered details.'}"
+            </p>
+            <p className="text-rose-200/80 pt-1">
+              Please verify your ID number and upload clear front/back document photos below to resubmit for approval.
+            </p>
+          </div>
+        )}
+
+        {kycMsg && (
+          <div
+            className={`p-3 rounded-xl text-xs font-semibold border ${
+              kycMsg.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
+            }`}
+          >
+            {kycMsg.text}
+          </div>
+        )}
+
+        {user.kycStatus === 'Verified' ? (
+          <div className="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-4 text-xs text-emerald-200">
+            Your identity has been verified using <strong>{user.idType || 'Government ID'}</strong> (
+            <span className="font-mono">{user.idNumber ? `${user.idNumber.substring(0, 4)}••••` : 'Verified'}</span>). No further action is required.
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">Government ID Type</label>
+                <select
+                  value={idType}
+                  onChange={(e) => setIdType(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="PAN Card">PAN Card</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="Voter ID">Voter ID</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">ID Number</label>
+                <input
+                  type="text"
+                  value={idNumber}
+                  onChange={(e) => setIdNumber(e.target.value.toUpperCase())}
+                  placeholder="Enter ID Number"
+                  required
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">Front Document Photo (PNG/JPG)</label>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => handleKycFileUpload(e, false)}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500/10 file:text-emerald-400 hover:file:bg-emerald-500/20"
+                />
+                {(idFileName || idDocumentUrl) && (
+                  <p className="text-[11px] text-emerald-400 mt-1 truncate">
+                    ✓ {idFileName || 'Front document attached'}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-300 mb-1.5">Back Document Photo (Optional)</label>
+                <input
+                  type="file"
+                  accept="image/*,.pdf"
+                  onChange={(e) => handleKycFileUpload(e, true)}
+                  className="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-500/10 file:text-emerald-400 hover:file:bg-emerald-500/20"
+                />
+                {(idBackFileName || idDocumentBackUrl) && (
+                  <p className="text-[11px] text-emerald-400 mt-1 truncate">
+                    ✓ {idBackFileName || 'Back document attached'}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                disabled={kycSubmitting}
+                className={`font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all cursor-pointer ${
+                  user.kycStatus === 'Rejected'
+                    ? 'bg-rose-500 hover:bg-rose-400 text-gray-950 shadow-lg shadow-rose-500/20'
+                    : 'bg-amber-500 hover:bg-amber-400 text-gray-950 shadow-lg shadow-amber-500/20'
+                }`}
+              >
+                {kycSubmitting
+                  ? 'Uploading KYC...'
+                  : user.kycStatus === 'Rejected'
+                  ? 'Re-submit KYC Documents →'
+                  : 'Update KYC Documents'}
+              </button>
+            </div>
+          </>
+        )}
       </form>
 
       {/* Security & Password */}

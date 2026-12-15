@@ -186,18 +186,24 @@ function UserPortal() {
                 </span>
               </div>
               <p className="text-xs text-rose-200/80 mt-0.5">
-                Reason: {memberInfo.kycRejectionReason || 'Document photo was unreadable or details mismatched'}. Please contact compliance to re-authenticate.
+                Reason: {memberInfo.kycRejectionReason || 'Document photo was unreadable or details mismatched'}. Please re-upload a clear ID copy in your profile.
               </p>
             </div>
           </div>
-          <a
-            href="https://wa.me/919999999999?text=Hello%20Rising%20Roots%20Support,%20I%20need%20help%20with%20my%20KYC%20verification."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition shrink-0"
-          >
-            Contact Compliance Helpdesk →
-          </a>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/dashboard/profile"
+              className="bg-rose-500 hover:bg-rose-400 text-gray-950 font-black px-3.5 py-2 rounded-xl text-xs whitespace-nowrap cursor-pointer transition shadow-lg shadow-rose-500/20"
+            >
+              Re-upload KYC Document →
+            </Link>
+            <Link
+              to="/dashboard/contact"
+              className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition"
+            >
+              Contact Support
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="bg-amber-950/20 border border-amber-500/30 rounded-2xl p-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
