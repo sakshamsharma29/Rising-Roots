@@ -37,24 +37,61 @@ function Profile() {
       .catch(() => {});
   }, [token]);
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    const updated = { ...user, name, phone, city };
-    localStorage.setItem('rr_auth', JSON.stringify(updated));
-    setUser(updated);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    try {
+      const res = await fetch(`${API_URL}/api/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: JSON.stringify({ name, phone, city }),
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        const updated = { ...user, ...data.user, name, phone, city };
+        localStorage.setItem('rr_auth', JSON.stringify(updated));
+        setUser(updated);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      }
+    } catch (err) {
+      console.error('Failed to save profile:', err);
+    }
   };
 
-  const handleUpdatePassword = (e) => {
+  const handleUpdatePassword = async (e) => {
     e.preventDefault();
+    if (!currentPassword) {
+      setPasswordMsg('Please enter your current password.');
+      return;
+    }
     if (!newPassword || newPassword.length < 6) {
       setPasswordMsg('Password must be at least 6 characters.');
       return;
     }
-    setPasswordMsg('Password updated successfully!');
-    setCurrentPassword('');
-    setNewPassword('');
+
+    try {
+      const res = await fetch(`${API_URL}/api/auth/password`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPasswordMsg('Password updated successfully!');
+        setCurrentPassword('');
+        setNewPassword('');
+      } else {
+        setPasswordMsg(data.message || 'Failed to update password.');
+      }
+    } catch (err) {
+      setPasswordMsg('Server unreachable while updating password.');
+    }
     setTimeout(() => setPasswordMsg(''), 4000);
   };
 

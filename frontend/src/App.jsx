@@ -28,7 +28,8 @@ function ProtectedLayout() {
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
 
   const authData = localStorage.getItem('rr_auth');
-  if (!authData) {
+  const token = localStorage.getItem('rr_token');
+  if (!authData || !token) {
     return <Navigate to="/login" replace />;
   }
 

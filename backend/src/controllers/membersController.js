@@ -7,6 +7,14 @@ import { sendKycApprovedEmail, sendKycRejectedEmail } from '../services/emailSer
 export const getMembers = async (req, res) => {
   try {
     const { search, status, kycStatus, sort = 'desc' } = req.query;
+    const isAdmin = req.user?.role === 'admin';
+
+    // Non-admins may only read their own member record (never other traders' PII/KYC proofs)
+    if (!isAdmin) {
+      const ownEmail = (req.user?.email || '').toLowerCase().trim();
+      const ownMember = ownEmail ? await Member.find({ email: ownEmail }) : [];
+      return res.json({ success: true, count: ownMember.length, data: ownMember });
+    }
 
     // Auto-sync any registered users with role 'user' who are missing from Member collection
     try {

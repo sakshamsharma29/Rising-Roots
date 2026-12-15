@@ -51,9 +51,13 @@ function Dashboard({ onOpenAddMember }) {
     e.preventDefault();
     if (!announcementText.trim()) return;
 
+    const token = localStorage.getItem('rr_token');
     fetch(`${API_URL}/api/broadcast`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
       body: JSON.stringify({ message: announcementText }),
     })
       .then((res) => res.json())

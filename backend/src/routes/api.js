@@ -29,22 +29,23 @@ import {
   getAllQueries,
   updateQueryStatus,
 } from '../controllers/queryController.js';
+import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// Members endpoints
-router.get('/members/stats', getStats);
-router.get('/members', getMembers);
-router.post('/members', addMember);
-router.put('/members/:id', updateMember);
-router.delete('/members/:id', deleteMember);
-router.patch('/members/:id/toggle', toggleMemberStatus);
-router.patch('/members/:id/kyc', updateMemberKycStatus);
+// Members endpoints (authenticated; mutations and full directory restricted to admin)
+router.get('/members/stats', authenticateToken, requireAdmin, getStats);
+router.get('/members', authenticateToken, getMembers);
+router.post('/members', authenticateToken, requireAdmin, addMember);
+router.put('/members/:id', authenticateToken, requireAdmin, updateMember);
+router.delete('/members/:id', authenticateToken, requireAdmin, deleteMember);
+router.patch('/members/:id/toggle', authenticateToken, requireAdmin, toggleMemberStatus);
+router.patch('/members/:id/kyc', authenticateToken, requireAdmin, updateMemberKycStatus);
 
 // Broadcast & Stats
-router.post('/broadcast', broadcastAnnouncement);
+router.post('/broadcast', authenticateToken, requireAdmin, broadcastAnnouncement);
 router.get('/broadcasts', getBroadcasts);
-router.delete('/broadcasts/:id', deleteBroadcast);
+router.delete('/broadcasts/:id', authenticateToken, requireAdmin, deleteBroadcast);
 router.get('/stats', getStats);
 router.get('/activities', getActivities);
 
@@ -55,8 +56,8 @@ router.get('/analytics', getAnalytics);
 // Historical Trades & Track Record
 router.get('/history/trades', getHistoricalTrades);
 router.get('/history/stats', getHistoryStats);
-router.post('/history/trades', addHistoricalTrade);
-router.delete('/history/trades/:id', deleteHistoricalTrade);
+router.post('/history/trades', authenticateToken, requireAdmin, addHistoricalTrade);
+router.delete('/history/trades/:id', authenticateToken, requireAdmin, deleteHistoricalTrade);
 
 // Delta Exchange Public APIs (Institutional Options & Tickers)
 router.get('/delta/tickers', getDeltaTickersHandler);
@@ -64,7 +65,7 @@ router.get('/delta/options', getDeltaOptionsHandler);
 
 // User Queries & Contact Messages
 router.post('/queries', submitQuery);
-router.get('/queries', getAllQueries);
-router.patch('/queries/:id', updateQueryStatus);
+router.get('/queries', authenticateToken, requireAdmin, getAllQueries);
+router.patch('/queries/:id', authenticateToken, requireAdmin, updateQueryStatus);
 
 export default router;

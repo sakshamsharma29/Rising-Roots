@@ -49,50 +49,74 @@ function CheckoutModal({ plan, onClose, initialPromo = '' }) {
     }
   };
 
-  const handleProcessPayment = () => {
+  const handleProcessPayment = async () => {
     setPaymentState('processing');
     setProcessingStep('Connecting to Banking Gateway (Razorpay/NPCI)...');
 
-    setTimeout(() => {
+    const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+    const token = localStorage.getItem('rr_token');
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    };
+
+    try {
+      const orderRes = await fetch(`${API_URL}/api/payments/create-order`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          planId: plan?._id || 'pro',
+          amount: finalPrice * 100,
+          currency: 'INR',
+          memberEmail: customerEmail,
+        }),
+      });
+      const orderData = await orderRes.json();
+
       setProcessingStep('Verifying VPA / Payment Authorization...');
-    }, 900);
+      await new Promise((r) => setTimeout(r, 700));
 
-    setTimeout(() => {
+      const orderId = orderData?.order?.orderId || `order_${Date.now()}`;
+      const paymentId = `pay_${Date.now()}`;
+
+      const verifyRes = await fetch(`${API_URL}/api/payments/verify-payment`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          orderId,
+          paymentId,
+          memberEmail: customerEmail,
+          planId: plan?._id || 'pro',
+          days: 30,
+        }),
+      });
+      const verifyData = await verifyRes.json();
+
+      if (!verifyRes.ok || !verifyData.success) {
+        setProcessingStep(verifyData.message || 'Payment verification failed.');
+        setPaymentState('form');
+        return;
+      }
+
       setProcessingStep('Instant Clearing confirmed by Banking Partner ✓');
-    }, 1800);
+      await new Promise((r) => setTimeout(r, 500));
 
-    setTimeout(() => {
-      // Auto-update auth in localStorage to give instant VIP access
       const existingAuth = JSON.parse(localStorage.getItem('rr_auth') || '{}');
       const updatedAuth = {
         ...existingAuth,
-        name: customerName,
-        email: customerEmail,
+        name: customerName || existingAuth.name,
+        email: customerEmail || existingAuth.email,
         role: existingAuth.role || 'user',
-        plan: plan?.name || 'Pro Trader',
+        plan: plan?.name || 'Pro Signals & Option Desk',
         status: 'Active',
         isVip: true,
       };
       localStorage.setItem('rr_auth', JSON.stringify(updatedAuth));
-      if (!localStorage.getItem('rr_token')) {
-        localStorage.setItem('rr_token', 'token_vip_' + Date.now());
-      }
-
-      // Persist to MongoDB backend database
-      const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
-      fetch(`${API_URL}/api/members`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: customerName,
-          email: customerEmail,
-          plan: plan?.name || 'Pro Trader',
-          status: 'Active',
-        }),
-      }).catch(() => {});
-
       setPaymentState('success');
-    }, 2600);
+    } catch (err) {
+      setProcessingStep('Network error connecting to payment server.');
+      setPaymentState('form');
+    }
   };
 
   const handleGoToPortal = () => {

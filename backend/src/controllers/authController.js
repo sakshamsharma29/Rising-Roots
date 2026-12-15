@@ -135,42 +135,23 @@ export const loginUser = async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    let user = await User.findOne({ email: cleanEmail });
+    const user = await User.findOne({ email: cleanEmail });
 
-    // Auto-provision member if not found in User model (e.g. seeded member or testing member)
-    const dedicatedAdminEmail = (process.env.ADMIN_EMAIL || 'admin@risingroots.com').toLowerCase().trim();
     if (!user) {
-      // Do not auto-create admin with incorrect password
-      if (cleanEmail === dedicatedAdminEmail) {
-        return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
-      }
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
 
-      // Check if user exists in Member collection or auto-create
-      const member = await Member.findOne({ email: cleanEmail });
-      const salt = bcrypt.genSaltSync(10);
-      const passwordHash = bcrypt.hashSync(password, salt);
+    const isMatch = bcrypt.compareSync(password, user.passwordHash);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
 
-      user = await User.create({
-        name: member ? member.name : cleanEmail.split('@')[0],
-        email: cleanEmail,
-        passwordHash,
-        role: 'user',
-      });
-
-      if (!member) {
-        await Member.create({
-          name: cleanEmail.split('@')[0],
-          email: cleanEmail,
-          plan: 'Pro Trader',
-          status: 'Active',
-          joinedDate: new Date(),
-        });
-      }
-    } else {
-      const isMatch = bcrypt.compareSync(password, user.passwordHash);
-      if (!isMatch) {
-        return res.status(401).json({ success: false, message: 'Invalid email or password.' });
-      }
+    // Security enforcement: only the dedicated ADMIN_EMAIL may carry the admin role
+    const dedicatedAdminEmail = (process.env.ADMIN_EMAIL || 'admin@risingroots.com').toLowerCase().trim();
+    const effectiveRole = cleanEmail === dedicatedAdminEmail ? 'admin' : 'user';
+    if (user.role !== effectiveRole) {
+      user.role = effectiveRole;
+      await user.save();
     }
 
     // Ensure member record exists for any user with role 'user'
@@ -208,11 +189,11 @@ export const loginUser = async (req, res) => {
 
 export const submitKyc = async (req, res) => {
   try {
-    const { email, idType, idNumber, idDocumentUrl, idDocumentBackUrl } = req.body;
-    const userEmail = (email || (req.user && req.user.email) || '').toLowerCase().trim();
+    const { idType, idNumber, idDocumentUrl, idDocumentBackUrl } = req.body;
+    const userEmail = (req.user?.email || '').toLowerCase().trim();
 
     if (!userEmail) {
-      return res.status(400).json({ success: false, message: 'User email is required.' });
+      return res.status(401).json({ success: false, message: 'Authentication required to submit KYC.' });
     }
     if (!idNumber) {
       return res.status(400).json({ success: false, message: 'Government ID number is required.' });
@@ -231,6 +212,19 @@ export const submitKyc = async (req, res) => {
     const user = await User.findOneAndUpdate({ email: userEmail }, updateData, { new: true });
     await Member.findOneAndUpdate({ email: userEmail }, updateData);
 
+    sendAdminAlertEmail({
+      alertType: 'KYC Resubmission',
+      title: `KYC Document Submitted: ${user?.name || userEmail}`,
+      detailsHtml: `
+        <div style="font-size: 14px; color: #f1f5f9; line-height: 1.8;">
+          <p style="margin: 0 0 8px 0;"><strong>Trader:</strong> ${user?.name || 'Member'}</p>
+          <p style="margin: 0 0 8px 0;"><strong>Email:</strong> ${userEmail}</p>
+          <p style="margin: 0 0 8px 0;"><strong>Document Type:</strong> ${updateData.idType}</p>
+          <p style="margin: 0;"><strong>ID Number:</strong> ${updateData.idNumber}</p>
+        </div>
+      `,
+    }).catch((err) => console.error('[Email Service] Error sending KYC submission alert:', err.message));
+
     res.json({
       success: true,
       message: 'Government ID proof submitted successfully. Pending compliance verification.',
@@ -245,6 +239,69 @@ export const submitKyc = async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const { name, phone, city } = req.body;
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+
+    if (!cleanName) {
+      return res.status(400).json({ success: false, message: 'Full name is required.' });
+    }
+
+    const updateFields = {
+      name: cleanName,
+      phone: typeof phone === 'string' ? phone.trim() : '',
+      city: typeof city === 'string' ? city.trim() : '',
+    };
+
+    const user = await User.findByIdAndUpdate(req.user.id, updateFields, { new: true });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    await Member.findOneAndUpdate({ email: user.email.toLowerCase().trim() }, updateFields);
+
+    res.json({
+      success: true,
+      message: 'Profile details updated successfully.',
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Current password and new password are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    const isMatch = bcrypt.compareSync(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+    }
+
+    const salt = bcrypt.genSaltSync(10);
+    user.passwordHash = bcrypt.hashSync(newPassword, salt);
+    await user.save();
+
+    res.json({ success: true, message: 'Password updated successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 

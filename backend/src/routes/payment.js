@@ -4,8 +4,8 @@ import { authenticateToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.post('/create-order', createOrder);
-router.post('/verify-payment', verifyPayment);
+router.post('/create-order', authenticateToken, createOrder);
+router.post('/verify-payment', authenticateToken, verifyPayment);
 router.post('/webhook', handleWebhook);
 
 export default router;

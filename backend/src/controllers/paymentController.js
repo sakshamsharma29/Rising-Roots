@@ -1,5 +1,6 @@
 import Member from '../models/Member.js';
 import crypto from 'crypto';
+import { sendEmail, sendAdminAlertEmail } from '../services/emailService.js';
 
 // Create Checkout Order (Razorpay / Stripe)
 export const createOrder = async (req, res) => {
@@ -41,10 +42,26 @@ export const verifyPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Payment verification failed. Missing order or payment ID.' });
     }
 
-    const email = memberEmail || (req.user ? req.user.email : null);
+    // Enforce HMAC signature verification whenever live RAZORPAY_KEY_SECRET is configured
+    const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (razorpaySecret) {
+      if (!signature) {
+        return res.status(400).json({ success: false, message: 'Missing payment cryptographic signature.' });
+      }
+      const expectedSignature = crypto
+        .createHmac('sha256', razorpaySecret)
+        .update(`${orderId}|${paymentId}`)
+        .digest('hex');
+
+      if (expectedSignature !== signature) {
+        return res.status(400).json({ success: false, message: 'Invalid payment signature. Verification rejected.' });
+      }
+    }
+
+    const email = (req.user?.email || memberEmail || '').toLowerCase().trim();
 
     if (email) {
-      const member = await Member.findOne({ email: email.toLowerCase() });
+      const member = await Member.findOne({ email });
 
       if (member) {
         const currentExpiry = member.expiresAt && member.expiresAt > new Date() ? new Date(member.expiresAt) : new Date();
@@ -63,6 +80,19 @@ export const verifyPayment = async (req, res) => {
 
         await member.save();
         console.log(`💳 [Payment Verified] Auto-renewed subscription for ${email} until ${member.expiresAt.toISOString().split('T')[0]}`);
+
+        sendEmail({
+          to: email,
+          subject: `Subscription Activated: ${member.plan} — Rising Roots`,
+          html: `<p>Dear <strong>${member.name}</strong>,</p><p>Your subscription to <strong>${member.plan}</strong> has been activated until <strong>${member.expiresAt.toISOString().split('T')[0]}</strong>.</p><p>Order ID: ${orderId}<br/>Payment ID: ${paymentId}</p>`,
+          text: `Subscription Activated: ${member.plan} valid until ${member.expiresAt.toISOString().split('T')[0]}.`,
+        }).catch(() => {});
+
+        sendAdminAlertEmail({
+          alertType: 'Payment Verified',
+          title: `Subscription Activated: ${member.name} (${member.plan})`,
+          detailsHtml: `<p><strong>Member:</strong> ${member.name} (${email})<br/><strong>Plan:</strong> ${member.plan}<br/><strong>Valid Until:</strong> ${member.expiresAt.toISOString().split('T')[0]}<br/><strong>Payment ID:</strong> ${paymentId}</p>`,
+        }).catch(() => {});
       }
     }
 

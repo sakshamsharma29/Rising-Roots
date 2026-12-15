@@ -137,9 +137,13 @@ export default function TradeHistory() {
 
     setSubmitting(true);
     try {
+      const token = localStorage.getItem('rr_token');
       const res = await fetch(`${API_URL}/api/history/trades`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
         body: JSON.stringify({
           symbol: formSymbol.trim(),
           market: formMarket,
@@ -190,7 +194,13 @@ export default function TradeHistory() {
   const handleDeleteTrade = async (id) => {
     if (!window.confirm('Are you sure you want to delete this trade from the public track record?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/history/trades/${id}`, { method: 'DELETE' });
+      const token = localStorage.getItem('rr_token');
+      const res = await fetch(`${API_URL}/api/history/trades/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      });
       const data = await res.json();
       if (data.success) {
         setTrades((prev) => prev.filter((t) => (t.id || t._id) !== id));

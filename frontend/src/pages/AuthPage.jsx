@@ -105,17 +105,7 @@ function AuthPage() {
         setError(data.message || 'Authentication failed.');
       }
     } catch (err) {
-      // Fallback client simulation if backend is offline
-      const userRole = email.toLowerCase().includes('admin') ? 'admin' : 'user';
-      if (mode === 'login' && email && password.length >= 4) {
-        localStorage.setItem('rr_auth', JSON.stringify({ email, name: email.split('@')[0], role: userRole }));
-        navigate('/dashboard');
-      } else if (mode === 'signup' && name && email && password.length >= 6) {
-        localStorage.setItem('rr_auth', JSON.stringify({ email, name, role: userRole, phone, city }));
-        navigate('/dashboard');
-      } else {
-        setError('Server unreachable. Please check backend API.');
-      }
+      setError('Server unreachable. Please verify your connection and try again.');
     } finally {
       setLoading(false);
     }

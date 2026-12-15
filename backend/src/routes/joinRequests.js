@@ -5,13 +5,13 @@ import {
   approveJoinRequest,
   rejectJoinRequest,
 } from '../controllers/joinRequestController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateToken, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
 router.post('/submit', submitJoinRequest);
-router.get('/pending', authenticateToken, getPendingJoinRequests);
-router.post('/approve/:id', authenticateToken, approveJoinRequest);
-router.post('/reject/:id', authenticateToken, rejectJoinRequest);
+router.get('/pending', authenticateToken, requireAdmin, getPendingJoinRequests);
+router.post('/approve/:id', authenticateToken, requireAdmin, approveJoinRequest);
+router.post('/reject/:id', authenticateToken, requireAdmin, rejectJoinRequest);
 
 export default router;

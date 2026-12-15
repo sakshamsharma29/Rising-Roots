@@ -88,9 +88,13 @@ export default function VipSignals() {
 
     setSubmitting(true);
     try {
+      const token = localStorage.getItem('rr_token');
       const res = await fetch(`${API_URL}/api/broadcast`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
         body: JSON.stringify({
           title: title.trim() || `${signalType} ${asset}`,
           message: message.trim(),
@@ -130,7 +134,13 @@ export default function VipSignals() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this signal from the VIP feed?')) return;
     try {
-      const res = await fetch(`${API_URL}/api/broadcasts/${id}`, { method: 'DELETE' });
+      const token = localStorage.getItem('rr_token');
+      const res = await fetch(`${API_URL}/api/broadcasts/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      });
       const data = await res.json();
       if (data.success) {
         setBroadcasts((prev) => prev.filter((b) => b.id !== id && b._id !== id));
