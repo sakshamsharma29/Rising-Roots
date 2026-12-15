@@ -492,6 +492,48 @@ export const sendAdminAlertEmail = async ({ alertType, title, detailsHtml, targe
   });
 };
 
+/**
+ * 7. Password Reset OTP Email
+ */
+export const sendPasswordResetOtpEmail = async ({ to, name, otp }) => {
+  const contentHtml = `
+    <p>Dear <strong>${name || 'Trader'}</strong>,</p>
+    <p>We received a request to reset your <strong>Rising Roots</strong> account password. Enter the 6-digit verification code below on the sign-in screen:</p>
+
+    <div style="background-color: #1a2234; border: 1px solid #10b98140; border-radius: 10px; padding: 22px; margin: 24px 0; text-align: center;">
+      <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #94a3b8; margin-bottom: 8px;">
+        Password Reset Code
+      </div>
+      <div style="font-size: 32px; font-weight: 900; letter-spacing: 0.28em; font-family: monospace; color: #10b981;">
+        ${otp}
+      </div>
+      <div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+        Expires in 15 minutes
+      </div>
+    </div>
+
+    <p style="font-size: 13px; color: #94a3b8;">
+      If you did not request a password reset, you can safely ignore this email — your password will remain unchanged.
+    </p>
+  `;
+
+  const html = buildBrandedEmailHtml({
+    title: 'Password Reset Verification Code',
+    badge: 'Security Code',
+    badgeColor: '#38bdf8',
+    contentHtml,
+    ctaText: 'Return to Sign In',
+    ctaUrl: `${APP_URL}/login`,
+  });
+
+  return sendEmail({
+    to,
+    subject: `${otp} is your Rising Roots password reset code`,
+    html,
+    text: `Your Rising Roots password reset code is: ${otp}. It expires in 15 minutes. If you did not request this, ignore this message.`,
+  });
+};
+
 export default {
   sendEmail,
   sendWelcomeEmail,
@@ -500,4 +542,5 @@ export default {
   sendQueryConfirmationEmail,
   sendQueryReplyEmail,
   sendAdminAlertEmail,
+  sendPasswordResetOtpEmail,
 };

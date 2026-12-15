@@ -4,9 +4,10 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 function AuthPage() {
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login';
-  const [mode, setMode] = useState(initialMode);
+  const [mode, setMode] = useState(initialMode); // 'login' | 'signup' | 'forgot' | 'reset'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
@@ -20,6 +21,7 @@ function AuthPage() {
   const [idBackFileName, setIdBackFileName] = useState('');
 
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -65,6 +67,65 @@ function AuthPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
+
+    const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+
+    if (mode === 'forgot') {
+      if (!email.trim()) {
+        setError('Please enter your registered email address.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setSuccessMsg(data.message);
+          setMode('reset');
+        } else {
+          setError(data.message || 'Unable to send reset code.');
+        }
+      } catch (err) {
+        setError('Server unreachable. Please verify your connection and try again.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (mode === 'reset') {
+      if (!otp.trim() || password.length < 6) {
+        setError('Enter the 6-digit code and a new password (min 6 characters).');
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}/api/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp: otp.trim(), newPassword: password }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setSuccessMsg(data.message);
+          setOtp('');
+          setPassword('');
+          setMode('login');
+        } else {
+          setError(data.message || 'Failed to reset password.');
+        }
+      } catch (err) {
+        setError('Server unreachable. Please verify your connection and try again.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (mode === 'signup' && !idNumber.trim()) {
       setError('Government ID number is required for regulatory KYC compliance.');
@@ -73,7 +134,6 @@ function AuthPage() {
 
     setLoading(true);
 
-    const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
     const endpoint = mode === 'login' ? `${API_URL}/api/auth/login` : `${API_URL}/api/auth/register`;
     const payload = mode === 'login'
       ? { email, password }
@@ -161,19 +221,34 @@ function AuthPage() {
 
           <div>
             <h1 className="text-3xl font-extrabold text-white">
-              {mode === 'login' ? 'Welcome back' : 'Create your account'}
+              {mode === 'login'
+                ? 'Welcome back'
+                : mode === 'signup'
+                ? 'Create your account'
+                : mode === 'forgot'
+                ? 'Reset your password'
+                : 'Enter verification code'}
             </h1>
             <p className="text-gray-400 text-sm mt-2">
               {mode === 'login'
                 ? 'Sign in to access your community dashboard.'
-                : 'Get started with Rising Roots for free.'}
+                : mode === 'signup'
+                ? 'Get started with Rising Roots for free.'
+                : mode === 'forgot'
+                ? 'We will send a 6-digit reset code to your registered email.'
+                : `Check ${email} for your 6-digit verification code.`}
             </p>
           </div>
 
-          {/* Error Alert */}
+          {/* Error / Success Alerts */}
           {error && (
             <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 rounded-xl text-sm font-medium">
               {error}
+            </div>
+          )}
+          {successMsg && (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-3 rounded-xl text-sm font-medium">
+              {successMsg}
             </div>
           )}
 
@@ -356,24 +431,53 @@ function AuthPage() {
               />
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-sm font-medium text-gray-300">Password</label>
-                {mode === 'login' && (
-                  <button type="button" className="text-xs text-green-400 hover:text-green-300 font-medium">
-                    Forgot password?
-                  </button>
-                )}
+            {mode === 'reset' && (
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-1.5">6-Digit Reset Code</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code from email"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm font-mono tracking-widest text-emerald-400 font-bold focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500/30 transition-all placeholder-gray-600"
+                  required
+                />
               </div>
-              <input
-                type="password"
-                placeholder={mode === 'login' ? 'Enter your password' : 'Min. 6 characters'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500/30 transition-all placeholder-gray-600"
-                required
-              />
-            </div>
+            )}
+
+            {mode !== 'forgot' && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-sm font-medium text-gray-300">
+                    {mode === 'reset' ? 'New Password' : 'Password'}
+                  </label>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError('');
+                        setSuccessMsg('');
+                        setPassword('');
+                      }}
+                      className="text-xs text-green-400 hover:text-green-300 font-medium cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  placeholder={mode === 'login' ? 'Enter your password' : 'Min. 6 characters'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500/30 transition-all placeholder-gray-600"
+                  required
+                />
+              </div>
+            )}
 
             <button
               type="submit"
@@ -384,30 +488,51 @@ function AuthPage() {
                 <span className="w-5 h-5 border-2 border-gray-950/30 border-t-gray-950 rounded-full animate-spin"></span>
               ) : mode === 'login' ? (
                 'Sign In to Dashboard'
-              ) : (
+              ) : mode === 'signup' ? (
                 'Create Account'
+              ) : mode === 'forgot' ? (
+                'Send 6-Digit Reset Code'
+              ) : (
+                'Reset Password & Continue'
               )}
             </button>
           </form>
 
           <div className="space-y-2 text-center text-sm">
-            <p className="text-gray-500">
-              {mode === 'login' ? (
-                <>
-                  Don't have an account?{' '}
-                  <button onClick={() => { setMode('signup'); setError(''); }} className="text-green-400 hover:text-green-300 font-semibold cursor-pointer">
-                    Sign up free
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <button onClick={() => { setMode('login'); setError(''); }} className="text-green-400 hover:text-green-300 font-semibold cursor-pointer">
-                    Sign in
-                  </button>
-                </>
-              )}
-            </p>
+            {(mode === 'forgot' || mode === 'reset') ? (
+              <p className="text-gray-500">
+                Remembered your password?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError('');
+                    setSuccessMsg('');
+                  }}
+                  className="text-green-400 hover:text-green-300 font-semibold cursor-pointer"
+                >
+                  ← Back to Sign In
+                </button>
+              </p>
+            ) : (
+              <p className="text-gray-500">
+                {mode === 'login' ? (
+                  <>
+                    Don't have an account?{' '}
+                    <button onClick={() => { setMode('signup'); setError(''); setSuccessMsg(''); }} className="text-green-400 hover:text-green-300 font-semibold cursor-pointer">
+                      Sign up free
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <button onClick={() => { setMode('login'); setError(''); setSuccessMsg(''); }} className="text-green-400 hover:text-green-300 font-semibold cursor-pointer">
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </p>
+            )}
             <p className="text-xs text-gray-500 pt-2 border-t border-gray-800">
               Want to join a community trading desk?{' '}
               <Link to="/?join=true" className="text-amber-400 hover:text-amber-300 font-bold inline-flex items-center gap-1">

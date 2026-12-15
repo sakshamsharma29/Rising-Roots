@@ -2,7 +2,12 @@ import User from '../models/User.js';
 import Member from '../models/Member.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { sendWelcomeEmail, sendAdminAlertEmail } from '../services/emailService.js';
+import crypto from 'crypto';
+import {
+  sendWelcomeEmail,
+  sendAdminAlertEmail,
+  sendPasswordResetOtpEmail,
+} from '../services/emailService.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rising_roots_secret_key_2026';
 
@@ -300,6 +305,77 @@ export const changePassword = async (req, res) => {
     await user.save();
 
     res.json({ success: true, message: 'Password updated successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp).trim()).digest('hex');
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const cleanEmail = (req.body?.email || '').toLowerCase().trim();
+    if (!cleanEmail) {
+      return res.status(400).json({ success: false, message: 'Registered email address is required.' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (user) {
+      const otp = String(crypto.randomInt(100000, 1000000));
+      user.resetOtpHash = hashOtp(otp);
+      user.resetOtpExpires = new Date(Date.now() + 15 * 60 * 1000);
+      await user.save();
+
+      await sendPasswordResetOtpEmail({
+        to: cleanEmail,
+        name: user.name,
+        otp,
+      }).catch((err) => console.error('[Email Service] Error sending password reset OTP:', err.message));
+    }
+
+    res.json({
+      success: true,
+      message: 'If an account exists for that email, a 6-digit reset code has been dispatched.',
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const cleanEmail = (req.body?.email || '').toLowerCase().trim();
+    const otp = String(req.body?.otp || '').trim();
+    const newPassword = req.body?.newPassword || '';
+
+    if (!cleanEmail || !otp || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Email, reset code, and new password are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user || !user.resetOtpHash || !user.resetOtpExpires || user.resetOtpExpires < new Date()) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired reset code. Please request a new one.' });
+    }
+
+    const candidateHash = Buffer.from(hashOtp(otp), 'hex');
+    const storedHash = Buffer.from(user.resetOtpHash, 'hex');
+    if (candidateHash.length !== storedHash.length || !crypto.timingSafeEqual(candidateHash, storedHash)) {
+      return res.status(400).json({ success: false, message: 'Incorrect reset code. Please check your email.' });
+    }
+
+    const salt = bcrypt.genSaltSync(10);
+    user.passwordHash = bcrypt.hashSync(newPassword, salt);
+    user.resetOtpHash = '';
+    user.resetOtpExpires = null;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Password reset successful! You can now sign in with your new password.',
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

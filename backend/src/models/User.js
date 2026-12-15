@@ -27,6 +27,8 @@ const userSchema = new mongoose.Schema(
     kycSubmittedAt: { type: Date, default: Date.now },
     kycVerifiedAt: { type: Date, default: null },
     kycRejectionReason: { type: String, default: '' },
+    resetOtpHash: { type: String, default: '' },
+    resetOtpExpires: { type: Date, default: null },
     orgId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
   },
   {
@@ -38,6 +40,8 @@ const userSchema = new mongoose.Schema(
         delete ret._id;
         delete ret.__v;
         delete ret.passwordHash;
+        delete ret.resetOtpHash;
+        delete ret.resetOtpExpires;
         return ret;
       },
     },
