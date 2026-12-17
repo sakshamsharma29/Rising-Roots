@@ -206,27 +206,44 @@ function Profile() {
           </div>
         </div>
 
-        {/* KYC Compliance Badge Card */}
-        <div className="bg-gray-950 border border-gray-800 rounded-2xl p-3.5 flex items-center gap-3">
-          <span className="text-2xl">🪪</span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">KYC Verification</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                user.kycStatus === 'Verified'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                  : user.kycStatus === 'Rejected'
-                  ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                  : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-              }`}>
-                {user.kycStatus === 'Verified' ? '✓ Verified' : user.kycStatus === 'Rejected' ? '✕ Action Required' : '⏳ Pending Review'}
-              </span>
+        {/* Role / KYC Compliance Badge Card */}
+        {user.role === 'admin' ? (
+          <div className="bg-gray-950 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center gap-3">
+            <span className="text-2xl">🛡️</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Desk Authority</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                  ✓ Compliance Officer
+                </span>
+              </div>
+              <p className="text-xs text-gray-300 font-mono mt-0.5">
+                Owner &amp; Member KYC Reviewer
+              </p>
             </div>
-            <p className="text-xs text-gray-300 font-mono mt-0.5">
-              {user.idType || 'Government ID'}: {user.idNumber ? `${user.idNumber.substring(0, 4)}••••` : 'Uploaded'}
-            </p>
           </div>
-        </div>
+        ) : (
+          <div className="bg-gray-950 border border-gray-800 rounded-2xl p-3.5 flex items-center gap-3">
+            <span className="text-2xl">🪪</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">KYC Verification</span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                  user.kycStatus === 'Verified'
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                    : user.kycStatus === 'Rejected'
+                    ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                    : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                }`}>
+                  {user.kycStatus === 'Verified' ? '✓ Verified' : user.kycStatus === 'Rejected' ? '✕ Action Required' : '⏳ Pending Review'}
+                </span>
+              </div>
+              <p className="text-xs text-gray-300 font-mono mt-0.5">
+                {user.idType || 'Government ID'}: {user.idNumber ? `${user.idNumber.substring(0, 4)}••••` : 'Not Uploaded'}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {saved && (
@@ -299,7 +316,8 @@ function Profile() {
         </div>
       </form>
 
-      {/* KYC Verification & Re-submission */}
+      {/* KYC Verification & Re-submission (Members Only — Admin audits KYC inside Members) */}
+      {user.role !== 'admin' && (
       <form onSubmit={handleSubmitKyc} className="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-5 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-800 pb-3">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -432,6 +450,7 @@ function Profile() {
           </>
         )}
       </form>
+      )}
 
       {/* Security & Password */}
       <form onSubmit={handleUpdatePassword} autoComplete="off" className="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
