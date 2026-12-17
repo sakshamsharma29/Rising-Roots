@@ -27,6 +27,7 @@ import Header from './components/Header';
 function ProtectedLayout() {
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const authData = localStorage.getItem('rr_auth');
   const token = localStorage.getItem('rr_token');
@@ -39,14 +40,16 @@ function ProtectedLayout() {
 
   return (
     <div className="flex bg-gray-950 min-h-screen text-white font-sans antialiased">
-      <Sidebar />
-      <div className="flex-1 ml-64 flex flex-col min-w-0">
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="flex-1 flex flex-col min-w-0">
         <Header
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           onOpenAddMember={() => setShowAddMemberModal(true)}
+          onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+          sidebarOpen={sidebarOpen}
         />
-        <main className="flex-1 p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
           {isAdmin ? (
             <Routes>
               <Route

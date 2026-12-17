@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const adminNavItems = [
@@ -277,89 +278,124 @@ const userNavItems = [
   },
 ];
 
-function Sidebar() {
+function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('rr_auth') || '{}');
   const isAdmin = user.role === 'admin';
   const navItems = isAdmin ? adminNavItems : userNavItems;
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isOpen && onClose) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const handleLogout = () => {
     localStorage.removeItem('rr_token');
     localStorage.removeItem('rr_auth');
+    if (onClose) onClose();
     navigate('/');
   };
 
   return (
-    <aside className="w-64 h-screen bg-gray-900 border-r border-gray-800 flex flex-col p-6 fixed left-0 top-0 z-20">
-      {/* Brand Header */}
-      <div className="mb-6 flex items-center gap-3 shrink-0">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-green-500 to-emerald-400 flex items-center justify-center text-gray-950 font-black text-xl shadow-lg shadow-green-500/20">
-          RR
-        </div>
-        <div>
-          <h1 className="text-white text-lg font-bold tracking-tight">Rising Roots</h1>
-          <p className="text-gray-400 text-xs font-medium">{isAdmin ? 'Admin Console' : 'Member Portal'}</p>
-        </div>
-      </div>
+    <>
+      {/* Backdrop overlay when drawer is open */}
+      {isOpen && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-black/65 backdrop-blur-sm z-40 transition-opacity"
+        />
+      )}
 
-      {/* Navigation */}
-      <nav className="flex flex-col gap-1.5 flex-1 overflow-y-auto pr-1">
-        {navItems.map((item) => {
-          const isActive =
-            item.path === '/dashboard'
-              ? location.pathname === '/dashboard'
-              : location.pathname.startsWith(item.path);
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-between ${
-                isActive
-                  ? 'bg-green-500 text-gray-950 font-semibold shadow-md shadow-green-500/10'
-                  : 'text-gray-400 hover:bg-gray-800/60 hover:text-white'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <span className={isActive ? 'text-gray-950' : 'text-gray-400'}>{item.icon}</span>
-                <span>{item.label}</span>
-              </div>
-              {item.badge && (
-                <span
-                  className={`text-[9px] font-black px-1.5 py-0.5 rounded-full tracking-wider ${
-                    isActive
-                      ? 'bg-gray-950 text-emerald-400'
-                      : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Role Badge */}
-      <div className="bg-gray-950 border border-gray-800 p-4 rounded-xl mb-3">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-xs font-semibold text-gray-400">Logged in as</span>
-          <span className="text-xs font-bold text-green-400 capitalize">{user.role || 'Member'}</span>
-        </div>
-        <p className="text-xs text-white truncate font-medium">{user.name || user.email}</p>
-      </div>
-
-      {/* Logout Button */}
-      <button
-        onClick={handleLogout}
-        className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:bg-rose-500/10 hover:text-rose-400 transition-all cursor-pointer"
+      <aside
+        className={`w-72 h-screen bg-gray-900 border-r border-gray-800 flex flex-col p-5 fixed left-0 top-0 z-50 shadow-2xl transform transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-        Log Out
-      </button>
-    </aside>
+        {/* Brand Header + Close Button */}
+        <div className="mb-5 flex items-center justify-between gap-3 shrink-0 pb-4 border-b border-gray-800">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-green-500 to-emerald-400 flex items-center justify-center text-gray-950 font-black text-xl shadow-lg shadow-green-500/20">
+              RR
+            </div>
+            <div>
+              <h1 className="text-white text-lg font-bold tracking-tight">Rising Roots</h1>
+              <p className="text-gray-400 text-xs font-medium">{isAdmin ? 'Admin Console' : 'Member Portal'}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+            className="w-8 h-8 rounded-lg bg-gray-950 hover:bg-gray-800 border border-gray-800 text-gray-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex flex-col gap-1.5 flex-1 overflow-y-auto pr-1">
+          {navItems.map((item) => {
+            const isActive =
+              item.path === '/dashboard'
+                ? location.pathname === '/dashboard'
+                : location.pathname.startsWith(item.path);
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={onClose}
+                className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-between gap-2 ${
+                  isActive
+                    ? 'bg-green-500 text-gray-950 font-semibold shadow-md shadow-green-500/10'
+                    : 'text-gray-400 hover:bg-gray-800/60 hover:text-white'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`shrink-0 ${isActive ? 'text-gray-950' : 'text-gray-400'}`}>{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </div>
+                {item.badge && (
+                  <span
+                    className={`text-[9px] font-black px-2 py-0.5 rounded-full tracking-wider whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-gray-950 text-emerald-400'
+                        : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Role Badge */}
+        <div className="bg-gray-950 border border-gray-800 p-3.5 rounded-xl mt-3 mb-2.5 shrink-0">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-xs font-semibold text-gray-400">Logged in as</span>
+            <span className="text-xs font-bold text-green-400 capitalize">{user.role || 'Member'}</span>
+          </div>
+          <p className="text-xs text-white truncate font-medium">{user.name || user.email}</p>
+        </div>
+
+        {/* Logout Button */}
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:bg-rose-500/10 hover:text-rose-400 transition-all cursor-pointer shrink-0"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Log Out
+        </button>
+      </aside>
+    </>
   );
 }
 

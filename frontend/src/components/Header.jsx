@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-function Header({ searchTerm, setSearchTerm, onOpenAddMember }) {
+function Header({ searchTerm, setSearchTerm, onOpenAddMember, onToggleSidebar, sidebarOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -40,25 +40,57 @@ function Header({ searchTerm, setSearchTerm, onOpenAddMember }) {
   };
 
   return (
-    <header className="h-16 bg-gray-900 border-b border-gray-800 flex items-center justify-between px-8 sticky top-0 z-10">
-      {/* Search Bar with Autocomplete Off & Smart Navigation */}
-      <div className="flex items-center gap-3 bg-gray-950 border border-gray-800 rounded-lg px-4 py-2 w-96">
-        <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-        <input
-          id="header_search_input"
-          name="search_query"
-          type="search"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck="false"
-          placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search trades by symbol (e.g. RELIANCE)..."}
-          value={searchTerm || ''}
-          onChange={handleSearchChange}
-          className="bg-transparent border-none text-sm text-white focus:outline-none w-full placeholder-gray-500"
-        />
+    <header className="h-16 bg-gray-900/95 backdrop-blur-md border-b border-gray-800 flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 sticky top-0 z-20">
+      {/* Left: Hamburger Menu Button + Brand + Search Bar */}
+      <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          title="Toggle Menu"
+          className="w-10 h-10 rounded-xl bg-gray-950 hover:bg-gray-800 border border-gray-800 hover:border-emerald-500/40 flex items-center justify-center text-gray-300 hover:text-emerald-400 transition-all cursor-pointer shrink-0"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {sidebarOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/dashboard')}
+          className="flex items-center gap-2.5 shrink-0 cursor-pointer group"
+        >
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-green-500 to-emerald-400 flex items-center justify-center text-gray-950 font-black text-sm shadow shadow-emerald-500/20">
+            RR
+          </div>
+          <span className="hidden lg:inline text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">
+            Rising Roots
+          </span>
+        </button>
+
+        {/* Search Bar with Autocomplete Off & Smart Navigation */}
+        <div className="hidden sm:flex items-center gap-3 bg-gray-950 border border-gray-800 rounded-lg px-3.5 py-2 w-full max-w-sm">
+          <svg className="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="header_search_input"
+            name="search_query"
+            type="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search trades by symbol (e.g. RELIANCE)..."}
+            value={searchTerm || ''}
+            onChange={handleSearchChange}
+            className="bg-transparent border-none text-sm text-white focus:outline-none w-full placeholder-gray-500"
+          />
+        </div>
       </div>
 
       {/* Header Actions */}
