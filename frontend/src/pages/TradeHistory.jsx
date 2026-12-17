@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
-export default function TradeHistory() {
+export default function TradeHistory({ searchTerm = '' }) {
   const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
   const authData = JSON.parse(localStorage.getItem('rr_auth') || '{}');
   const isAdmin = authData.role === 'admin';
@@ -116,6 +116,12 @@ export default function TradeHistory() {
     fetchTrades();
     fetchStats();
   }, []);
+
+  useEffect(() => {
+    if (searchTerm !== undefined) {
+      setSearchQuery(searchTerm);
+    }
+  }, [searchTerm]);
 
   // Filtered trades computation
   const filteredTrades = useMemo(() => {

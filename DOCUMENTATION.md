@@ -37,7 +37,7 @@ Anyone can visit these public pages before creating an account:
 
 ### 4. Navigating the Dashboard (`☰` Hamburger Menu)
 - **Top-Left `☰` Button:** Opens/closes the left navigation drawer cleanly without crowding the screen. Press `Esc`, click `✕`, click outside, or select any page to close it.
-- **Top Search Bar:** Type a symbol (e.g., `BTC`, `RELIANCE`) to jump straight to your **Trade Journal** filtered by that symbol.
+- **Top Search Bar:** Type a symbol (e.g., `BTC`, `NIFTY`) to jump straight to **Track Record & History** filtered by that symbol.
 - **Top-Right Avatar / Name:** Opens your **Profile** (`/dashboard/profile`).
 - **Top-Right Logout:** Safely clears your session.
 
@@ -54,7 +54,6 @@ Anyone can visit these public pages before creating an account:
 - **Option Chain (`/dashboard/options`):** Live `BTC` and `ETH` Delta Exchange option chains with Calls vs Puts, IV%, Greeks (`Delta/Theta/Gamma`), Open Interest, Put-Call Ratio (`PCR`), and Max Pain strike.
 - **VIP Signals Room (`/dashboard/signals`):** Real-time trade ideas posted by the desk (Entry, Target, Stop-Loss, Rationale).
 - **Track Record & History (`/dashboard/history`):** Public desk ledger with uploaded broker proof screenshots.
-- **Trade Journal (`/dashboard/trades`) & Portfolio (`/dashboard/portfolio`):** Log your personal trades, close trades to compute P&L, and compare your performance against community stats.
 - **AI Insights (`/dashboard/ai`):** Built-in market Q&A and setup risk assistant.
 
 ### 7. Choosing a Plan & Requesting Activation

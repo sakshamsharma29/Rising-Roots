@@ -33,8 +33,8 @@ function Header({ searchTerm, setSearchTerm, onOpenAddMember, onToggleSidebar, s
     if (val.trim().length > 0) {
       if (isAdmin && !location.pathname.includes('/members')) {
         navigate('/dashboard/members');
-      } else if (!isAdmin && !location.pathname.includes('/trades')) {
-        navigate('/dashboard/trades');
+      } else if (!isAdmin && !location.pathname.includes('/history')) {
+        navigate('/dashboard/history');
       }
     }
   };
@@ -85,7 +85,7 @@ function Header({ searchTerm, setSearchTerm, onOpenAddMember, onToggleSidebar, s
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck="false"
-            placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search trades by symbol (e.g. RELIANCE)..."}
+            placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search verified track record (e.g. BTC, NIFTY)..."}
             value={searchTerm || ''}
             onChange={handleSearchChange}
             className="bg-transparent border-none text-sm text-white focus:outline-none w-full placeholder-gray-500"

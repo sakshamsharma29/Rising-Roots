@@ -10,8 +10,6 @@ import Analytics from './pages/Analytics';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import UserPortal from './pages/UserPortal';
-import TradeJournal from './pages/TradeJournal';
-import Portfolio from './pages/Portfolio';
 import AiAssistant from './pages/AiAssistant';
 import TradingTerminal from './pages/TradingTerminal';
 import OptionChain from './pages/OptionChain';
@@ -70,9 +68,7 @@ function ProtectedLayout() {
               <Route path="/terminal" element={<TradingTerminal />} />
               <Route path="/options" element={<OptionChain />} />
               <Route path="/signals" element={<VipSignals />} />
-              <Route path="/history" element={<TradeHistory />} />
-              <Route path="/trades" element={<TradeJournal searchTerm={searchTerm} />} />
-              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/history" element={<TradeHistory searchTerm={searchTerm} />} />
               <Route path="/ai" element={<AiAssistant />} />
               <Route path="/subscriptions" element={<Subscriptions />} />
               <Route path="/plans" element={<Plans />} />
@@ -92,9 +88,7 @@ function ProtectedLayout() {
               <Route path="/terminal" element={<TradingTerminal />} />
               <Route path="/options" element={<OptionChain />} />
               <Route path="/signals" element={<VipSignals />} />
-              <Route path="/history" element={<TradeHistory />} />
-              <Route path="/trades" element={<TradeJournal searchTerm={searchTerm} />} />
-              <Route path="/portfolio" element={<Portfolio />} />
+              <Route path="/history" element={<TradeHistory searchTerm={searchTerm} />} />
               <Route path="/ai" element={<AiAssistant />} />
               <Route path="/plans" element={<Plans />} />
               <Route path="/profile" element={<Profile />} />

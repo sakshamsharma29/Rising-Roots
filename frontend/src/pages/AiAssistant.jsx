@@ -357,7 +357,7 @@ function AiAssistant() {
             <div className="bg-gray-950 p-8 rounded-xl border border-gray-800 text-center space-y-2">
               <span className="text-3xl">📊</span>
               <p className="text-sm font-semibold text-white">{patternData.message}</p>
-              <p className="text-xs text-gray-500">Log trades in your Trade Journal to generate personalized insights.</p>
+              <p className="text-xs text-gray-500">Use the Trading Terminal, Option Chain, or Track Record to explore desk setups and insights.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

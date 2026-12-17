@@ -99,7 +99,7 @@ const memberChapters = [
       {
         heading: 'Top Search Bar',
         detail:
-          'Type any trading symbol (for example, BTC or RELIANCE) in the top search bar to jump straight to your Trade Journal filtered by that symbol.',
+          'Type any trading symbol (for example, BTC or NIFTY) in the top search bar to jump straight to Track Record & History filtered by that symbol.',
       },
       {
         heading: 'Top-Right Profile & Logout',
@@ -163,11 +163,6 @@ const memberChapters = [
         heading: 'Track Record & History (/dashboard/history)',
         detail:
           'Browse past closed desk trades, filter by Win/Loss or Market, and click attached screenshots to inspect profit/broker execution proofs.',
-      },
-      {
-        heading: 'Trade Journal (/dashboard/trades) & Portfolio (/dashboard/portfolio)',
-        detail:
-          'Log your own personal trades with entry, stop-loss, and target prices, close trades to track your personal P&L, and compare your win rate against community stats.',
       },
       {
         heading: 'AI Insights (/dashboard/ai)',
