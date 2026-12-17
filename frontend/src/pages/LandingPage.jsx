@@ -387,6 +387,9 @@ function LandingPage() {
             <Link to="/about" className="hover:text-white transition-colors">
               About Desk
             </Link>
+            <Link to="/guide" className="hover:text-emerald-400 transition-colors">
+              Guidebook
+            </Link>
             <Link to="/contact" className="hover:text-white transition-colors">
               Query Desk
             </Link>
@@ -1198,6 +1201,9 @@ function LandingPage() {
           <p className="text-xs text-gray-600">© 2026 Rising Roots. All rights reserved.</p>
 
           <div className="flex flex-wrap gap-5 text-xs text-gray-400 justify-center">
+            <Link to="/guide" className="hover:text-emerald-400 transition-colors font-semibold">
+              Guidebook
+            </Link>
             <Link to="/about" className="hover:text-white transition-colors">
               About Us
             </Link>

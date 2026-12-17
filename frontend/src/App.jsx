@@ -21,6 +21,7 @@ import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import QueriesInbox from './pages/QueriesInbox';
+import Guidebook from './pages/Guidebook';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 
@@ -80,6 +81,7 @@ function ProtectedLayout() {
               <Route path="/about" element={<AboutUs />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/contact" element={<ContactUs />} />
+              <Route path="/guide" element={<Guidebook />} />
               <Route path="/queries" element={<QueriesInbox />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
@@ -99,6 +101,7 @@ function ProtectedLayout() {
               <Route path="/about" element={<AboutUs />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/contact" element={<ContactUs />} />
+              <Route path="/guide" element={<Guidebook />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           )}
@@ -114,6 +117,7 @@ function App() {
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/guide" element={<Guidebook />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/contact" element={<ContactUs />} />
