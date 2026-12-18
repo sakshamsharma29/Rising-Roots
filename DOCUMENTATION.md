@@ -10,7 +10,7 @@ Welcome to **Rising Roots**. This handbook explains every feature, button, form,
 
 ### 1. Exploring the Website Without Registering
 Anyone can visit these public pages before creating an account:
-- **Homepage (`/`):** View live crypto & forex prices, switch tabs in the interactive preview card (*Live Markets*, *Option Chain*, *Recent Wins*), test the **`ROOTS20` (20% OFF)** toggle in Pricing, and click any Founder card to read their bio.
+- **Homepage (`/`):** View live crypto & commodities prices, switch tabs in the interactive preview card (*Live Markets*, *Option Chain*, *Recent Wins*), test the **`ROOTS20` (20% OFF)** toggle in Pricing, and click any Founder card to read their bio.
 - **Public Guidebook (`/guide`):** Read this complete user guide and search any topic.
 - **Track Record (`/history`):** Inspect closed trades, win rate, Risk-to-Reward ratios, and uploaded broker profit screenshots (click any screenshot thumbnail to view it full-size).
 - **About Us (`/about`) & Privacy Policy (`/privacy`):** Learn about Co-Founders **Devendra Singh Rajput** and **Anil Daksh**, desk principles, and FIU-IND KYC data protection.
@@ -37,7 +37,7 @@ Anyone can visit these public pages before creating an account:
 
 ### 4. Navigating the Dashboard (`☰` Hamburger Menu)
 - **Top-Left `☰` Button:** Opens/closes the left navigation drawer cleanly without crowding the screen. Press `Esc`, click `✕`, click outside, or select any page to close it.
-- **Top Search Bar:** Type a symbol (e.g., `BTC`, `NIFTY`) to jump straight to **Track Record & History** filtered by that symbol.
+- **Top Search Bar:** Type a symbol (e.g., `BTC`, `GOLD`) to jump straight to **Track Record & History** filtered by that symbol.
 - **Top-Right Avatar / Name:** Opens your **Profile** (`/dashboard/profile`).
 - **Top-Right Logout:** Safely clears your session.
 
@@ -50,7 +50,7 @@ Anyone can visit these public pages before creating an account:
 
 ### 6. Inside Trading & Analysis Pages
 - **My Subscription (`/dashboard`):** Live market session status, KYC banner, current plan tier, quick links, and latest VIP signals.
-- **Trading Terminal (`/dashboard/terminal`):** Live 24/7 charts across Crypto (`BTC`, `ETH`, `SOL`), Commodities (`Gold`, `Silver`), Forex, `NIFTY 50`, and `SENSEX`.
+- **Trading Terminal (`/dashboard/terminal`):** Live 24/7 charts across Crypto (`BTC`, `ETH`, `SOL`) and Commodities (`Gold`, `Silver`).
 - **Option Chain (`/dashboard/options`):** Live `BTC` and `ETH` Delta Exchange option chains with Calls vs Puts, IV%, Greeks (`Delta/Theta/Gamma`), Open Interest, Put-Call Ratio (`PCR`), and Max Pain strike.
 - **VIP Signals Room (`/dashboard/signals`):** Real-time trade ideas posted by the desk (Entry, Target, Stop-Loss, Rationale).
 - **Track Record & History (`/dashboard/history`):** Public desk ledger with uploaded broker proof screenshots.

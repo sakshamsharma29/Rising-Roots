@@ -83,7 +83,7 @@ export function getGlobalMarketStatus() {
     },
     forex: {
       isOpen: isForexOpen,
-      statusText: isForexOpen ? `FOREX LIVE (${forexSessionLabel})` : 'FOREX WEEKEND CLOSED',
+      statusText: isForexOpen ? `COMMODITIES LIVE (${forexSessionLabel})` : 'COMMODITIES WEEKEND CLOSED',
       badgeClass: isForexOpen
         ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
         : 'bg-amber-500/10 text-amber-400 border-amber-500/30',
@@ -96,10 +96,10 @@ export function getGlobalMarketStatus() {
     localTimeString,
     // Top-level helpers for backward compatibility
     isOpen: true, // Crypto is always open
-    statusText: isForexOpen ? `CRYPTO & FOREX LIVE • ${forexSessionLabel}` : 'CRYPTO 24/7 LIVE • FOREX WEEKEND',
+    statusText: isForexOpen ? `CRYPTO & METALS LIVE • ${forexSessionLabel}` : 'CRYPTO 24/7 LIVE • METALS WEEKEND',
     badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
     dotClass: 'bg-emerald-400 animate-pulse',
-    timingLabel: 'Crypto: 24/7 | Forex: 24/5 UTC',
+    timingLabel: 'Crypto: 24/7 | Metals: 24/5 UTC',
   };
 }
 

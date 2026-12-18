@@ -307,7 +307,7 @@ export const sendKycApprovedEmail = async ({ to, name, idType }) => {
         &#10003; Verification Complete &bull; Verified Member
       </div>
       <p style="margin: 0; font-size: 13px; color: #cbd5e1;">
-        Your profile is fully compliant under SEBI / FIU-IND risk and identity guidelines. Full execution terminal permissions are unlocked.
+        Your profile is fully compliant under FIU-IND & AML risk and identity guidelines. Full execution terminal permissions are unlocked.
       </p>
     </div>
 

@@ -98,7 +98,7 @@ function UserPortal() {
               </span>
             </div>
             <p className="text-xs text-gray-400 font-medium mt-0.5">
-              Continuous live streams for Bitcoin, Ethereum, and Forex. Simulated $10,000 paper trading active.
+              Continuous live streams for Bitcoin, Ethereum, Solana, Gold &amp; Silver.
             </p>
           </div>
         </div>
@@ -257,11 +257,11 @@ function UserPortal() {
             <div className="flex items-center gap-2 mt-2">
               <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
               <h3 className="text-xl font-black font-mono text-emerald-400">
-                7 Major Assets
+                5 Core Markets
               </h3>
             </div>
             <p className="text-xs text-gray-400 mt-1">
-              BTC, ETH, SOL, Gold, Silver, Nifty & Sensex real-time charts
+              BTC, ETH, SOL, Gold &amp; Silver real-time charts
             </p>
           </div>
           <Link
@@ -295,7 +295,7 @@ function UserPortal() {
           <div>
             <h3 className="text-xl font-bold text-white">Live Trading Signals & Desk Feed</h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Verified Crypto, Forex, and Options trade ideas stored in MongoDB.
+              Verified Crypto, Commodities &amp; Options trade ideas stored in MongoDB.
             </p>
           </div>
           <span className="text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5 border text-emerald-400 bg-emerald-500/10 border-emerald-500/20">

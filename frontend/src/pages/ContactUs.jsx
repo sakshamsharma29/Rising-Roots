@@ -10,7 +10,7 @@ export default function ContactUs() {
   const [email, setEmail] = useState(authData.email || '');
   const [phone, setPhone] = useState(authData.phone || '');
   const [subject, setSubject] = useState('Account & Subscription Query');
-  const [marketInterest, setMarketInterest] = useState(authData.preferredMarket || 'All Markets');
+  const [marketInterest, setMarketInterest] = useState(authData.preferredMarket || 'Crypto & Options');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
@@ -215,7 +215,7 @@ export default function ContactUs() {
                   >
                     <option value="VIP Signals Membership">VIP Signals Membership & Pricing</option>
                     <option value="Payment / Billing Issue">Payment / Billing Issue</option>
-                    <option value="Technical Question on Nifty/Sensex/Crypto">Technical Question (Nifty/Sensex/Crypto)</option>
+                    <option value="Technical Question on Crypto/Gold">Technical Question (BTC/ETH/Gold)</option>
                     <option value="Delta Exchange Options Question">Delta Exchange Options & Greeks</option>
                     <option value="Account Personal Details Update">Account Details / Phone Update</option>
                     <option value="General Query">Other / General Query</option>
@@ -229,10 +229,9 @@ export default function ContactUs() {
                     onChange={(e) => setMarketInterest(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all"
                   >
-                    <option value="Crypto & Forex">Crypto & Forex</option>
-                    <option value="Indian Indices (Nifty / Sensex)">Indian Indices (Nifty / Sensex)</option>
-                    <option value="Commodities (Gold & Silver)">Commodities (Gold & Silver)</option>
-                    <option value="All Markets">All Markets</option>
+                    <option value="Crypto & Options">Crypto &amp; Options</option>
+                    <option value="Commodities (Gold & Silver)">Commodities (Gold &amp; Silver)</option>
+                    <option value="All Global Markets">All Global Markets</option>
                   </select>
                 </div>
               </div>

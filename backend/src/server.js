@@ -82,13 +82,13 @@ const ensureInitialSetup = async () => {
       await Plan.create([
         {
           _id: 'starter',
-          name: 'Crypto & Forex Starter',
+          name: 'Crypto & Commodities Starter',
           price: '$29/mo (₹2,499)',
           features: [
-            '24/7 Live Crypto & Forex Feeds',
+            '24/7 Live Crypto & Commodities Feeds',
             'Basic BTC & ETH Option Chain',
-            '$10,000 Paper Trading Simulator',
-            'Community Discord Access',
+            'Live Charts for BTC, ETH, SOL, Gold & Silver',
+            'Verified Track Record Access',
           ],
           status: 'Active',
         },
@@ -119,7 +119,7 @@ const ensureInitialSetup = async () => {
           status: 'Active',
         },
       ]);
-      console.log('✓ Default Crypto & Forex Plans initialized in database');
+      console.log('✓ Default Crypto & Commodities Plans initialized in database');
     }
 
     await seedInitialHistoryIfEmpty();

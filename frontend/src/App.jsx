@@ -127,7 +127,7 @@ function App() {
                   </div>
                   <div>
                     <span className="text-xl font-bold tracking-tight text-white">Rising Roots</span>
-                    <span className="text-xs text-green-400 font-medium block -mt-1">Crypto & Forex Intelligence</span>
+                    <span className="text-xs text-green-400 font-medium block -mt-1">Crypto &amp; Commodities Intelligence</span>
                   </div>
                 </Link>
 

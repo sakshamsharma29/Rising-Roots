@@ -128,45 +128,6 @@ const FEATURED_CHART_ASSETS = [
     bias: 'Bullish Expansion',
     strategy: 'High Volume Trendline Breakout Confirmation',
   },
-  {
-    symbol: 'NIFTY',
-    displayName: 'NIFTY 50 Index (NSE)',
-    tvSymbol: 'NSE:NIFTY',
-    category: 'indices',
-    badge: 'Indian Benchmark',
-    tag: 'NSE',
-    tagClass: 'bg-orange-500/20 text-orange-400 border border-orange-500/30',
-    exchange: 'National Stock Exchange (NSE)',
-    spot: 24385.00,
-    changePct: 0.52,
-    high: 24460.00,
-    low: 24310.00,
-    bias: 'Bullish Continuation',
-    strategy: 'Intraday Call Buying on 20-EMA Pullback',
-  },
-  {
-    symbol: 'SENSEX',
-    displayName: 'BSE SENSEX Index',
-    tvSymbol: 'BSE:SENSEX',
-    category: 'indices',
-    badge: 'Indian Benchmark',
-    tag: 'BSE',
-    tagClass: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
-    exchange: 'Bombay Stock Exchange (BSE)',
-    spot: 80280.00,
-    changePct: 0.46,
-    high: 80510.00,
-    low: 80020.00,
-    bias: 'Institutional Accumulation',
-    strategy: 'Largecap Financial Momentum Setup',
-  },
-];
-
-const FOREX_WATCHLIST = [
-  { symbol: 'EUR/USD', displayName: 'Euro / US Dollar', tvSymbol: 'FX:EURUSD', spot: 1.0845, changePct: 0.17, high: 1.0870, low: 1.0820, category: 'forex', tag: 'EUR', tagClass: 'bg-blue-500/20 text-blue-300 border border-blue-500/30', exchange: 'Global FX Liquidity', bias: 'Range Bound', strategy: 'London Session High Rejection' },
-  { symbol: 'GBP/USD', displayName: 'British Pound / USD', tvSymbol: 'FX:GBPUSD', spot: 1.3025, changePct: -0.18, high: 1.3065, low: 1.2990, category: 'forex', tag: 'GBP', tagClass: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30', exchange: 'Global FX Liquidity', bias: 'Bearish Pullback', strategy: 'New York Session Open Momentum' },
-  { symbol: 'USD/JPY', displayName: 'USD / Japanese Yen', tvSymbol: 'FX:USDJPY', spot: 153.40, changePct: 0.43, high: 153.90, low: 152.60, category: 'forex', tag: 'JPY', tagClass: 'bg-red-500/20 text-red-300 border border-red-500/30', exchange: 'Global FX Liquidity', bias: 'Bullish Continuation', strategy: 'Tokyo Fix Continuation Setup' },
-  { symbol: 'AUD/USD', displayName: 'Australian Dollar / USD', tvSymbol: 'FX:AUDUSD', spot: 0.6680, changePct: 0.18, high: 0.6710, low: 0.6650, category: 'forex', tag: 'AUD', tagClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30', exchange: 'Global FX Liquidity', bias: 'Commodity Currency Bid', strategy: 'Support Bounce Play' },
 ];
 
 export default function TradingTerminal() {
@@ -176,7 +137,7 @@ export default function TradingTerminal() {
   // Active Symbol and Timeframe
   const [selectedSymbol, setSelectedSymbol] = useState('BTCUSDT');
   const [timeframe, setTimeframe] = useState('15m');
-  const [activeCategory, setActiveCategory] = useState('all'); // 'all' | 'crypto' | 'commodity' | 'indices' | 'forex'
+  const [activeCategory, setActiveCategory] = useState('all'); // 'all' | 'crypto' | 'commodity'
   const [searchQuery, setSearchQuery] = useState('');
 
   // Global Market Sessions Status
@@ -223,7 +184,7 @@ export default function TradingTerminal() {
     const sym = searchParams.get('symbol');
     if (sym) {
       const clean = sym.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      const match = [...FEATURED_CHART_ASSETS, ...FOREX_WATCHLIST].find(
+      const match = FEATURED_CHART_ASSETS.find(
         (a) => a.symbol.replace(/[^A-Za-z0-9]/g, '').toUpperCase() === clean
       );
       if (match) setSelectedSymbol(match.symbol);
@@ -232,7 +193,7 @@ export default function TradingTerminal() {
 
   // Combined Watchlist with Live Spot Merging
   const allAssets = useMemo(() => {
-    return [...FEATURED_CHART_ASSETS, ...FOREX_WATCHLIST].map((item) => {
+    return FEATURED_CHART_ASSETS.map((item) => {
       const live = cryptoSpotMap[item.symbol];
       if (live) {
         return {
@@ -300,7 +261,7 @@ export default function TradingTerminal() {
               <span className="font-extrabold text-sm text-white">MULTI-ASSET LIVE TERMINAL</span>
               <span className="text-gray-600">•</span>
               <span className="text-xs font-mono text-emerald-400 font-bold">
-                BTC, ETH, SOL, GOLD, SILVER, NIFTY & SENSEX
+                BTC, ETH, SOL, GOLD &amp; SILVER
               </span>
               <span className="text-gray-600">•</span>
               <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full border ${marketStatus.forex.badgeClass}`}>
@@ -342,8 +303,8 @@ export default function TradingTerminal() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-          {allAssets.slice(0, 7).map((asset) => {
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {allAssets.map((asset) => {
             const isSelected = selectedSymbol === asset.symbol;
             return (
               <button
@@ -545,9 +506,7 @@ export default function TradingTerminal() {
               {[
                 { id: 'all', label: 'All' },
                 { id: 'crypto', label: 'Crypto' },
-                { id: 'commodity', label: 'Metals' },
-                { id: 'indices', label: 'Indices' },
-                { id: 'forex', label: 'Forex' },
+                { id: 'commodity', label: 'Metals (Gold/Silver)' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -567,7 +526,7 @@ export default function TradingTerminal() {
             <div className="mb-3">
               <input
                 type="text"
-                placeholder="Search BTC, Gold, Nifty, EUR..."
+                placeholder="Search BTC, ETH, SOL, Gold, Silver..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500"

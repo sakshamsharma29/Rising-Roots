@@ -17,11 +17,11 @@ function Plans() {
         setPlans([
           {
             id: 'starter',
-            name: 'Crypto & Forex Starter',
+            name: 'Crypto & Commodities Starter',
             price: '$29/mo (₹2,499)',
             subscribers: 268,
             status: 'Active',
-            features: ['24/7 Live Crypto & Forex Feeds', 'Basic BTC/ETH Option Chain', 'Multi-Asset Live Charts (BTC, Gold, Nifty)', 'Community Discord Access'],
+            features: ['24/7 Live Crypto & Metals Feeds', 'Basic BTC/ETH Option Chain', 'Live Charts (BTC, ETH, SOL, Gold, Silver)', 'Community Discord Access'],
           },
           {
             id: 'pro',

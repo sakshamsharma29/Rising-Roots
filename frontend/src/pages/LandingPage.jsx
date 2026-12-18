@@ -71,7 +71,7 @@ function LandingPage() {
     BTC: { price: 64520, change: 1.76 },
     ETH: { price: 2655, change: 1.85 },
     SOL: { price: 154.8, change: -1.53 },
-    EURUSD: { price: 1.0845, change: 0.17 },
+    GOLD: { price: 2688.5, change: 0.74 },
   });
 
   const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
@@ -121,7 +121,7 @@ function LandingPage() {
   const [reqName, setReqName] = useState('');
   const [reqEmail, setReqEmail] = useState('');
   const [reqInviteCode, setReqInviteCode] = useState('RR-GLOBAL-2026');
-  const [reqPlan, setReqPlan] = useState('Pro Crypto & Forex');
+  const [reqPlan, setReqPlan] = useState('Pro Crypto & Options');
   const [reqMessage, setReqMessage] = useState('');
   const [reqStatus, setReqStatus] = useState(null);
   const [reqLoading, setReqLoading] = useState(false);
@@ -188,10 +188,10 @@ function LandingPage() {
       icon: '⚡',
       title: 'Multi-Asset Live Terminal',
       badge: '24/7 Streaming',
-      desc: 'Track high-liquidity Crypto pairs, Spot Gold & Silver, Forex majors, and Indian indices from one terminal.',
-      highlights: ['BTC, ETH, SOL continuous feeds', 'Gold (XAU), Silver (XAG), EUR/USD', 'NIFTY 50 & BSE SENSEX coverage'],
+      desc: 'Track high-liquidity Crypto pairs alongside Spot Gold & Silver bullion markets from one terminal.',
+      highlights: ['BTC, ETH, SOL continuous feeds', 'Spot Gold (XAU/USD) & Silver (XAG/USD)', 'Automated Support & Resistance levels'],
       metricLabel: 'Active Market Streams',
-      metricValue: '8+ Asset Classes',
+      metricValue: 'Crypto & Metals',
       ctaText: 'Launch Terminal',
       ctaLink: isLoggedIn ? '/dashboard/terminal' : '/login',
     },
@@ -211,7 +211,7 @@ function LandingPage() {
       title: 'Audited Track Record & Proofs',
       badge: '78.6% Win Rate',
       desc: 'Verify past closed trades directly against uploaded broker execution slips and documented rationales.',
-      highlights: ['Direct profit screenshot verification', 'Filterable by Crypto, Forex & Indices', 'Full win/loss expectancy metrics'],
+      highlights: ['Direct profit screenshot verification', 'Filterable by Crypto, Options & Metals', 'Full win/loss expectancy metrics'],
       metricLabel: 'Verified Track Record',
       metricValue: 'Public Ledger',
       ctaText: 'Inspect Past Trades',
@@ -226,11 +226,11 @@ function LandingPage() {
       badge: 'Co-Founder',
       initials: 'DR',
       gradient: 'from-amber-500 to-orange-500',
-      bio: 'Specialist in European Options Greeks, volatility skew, and liquidity sweeps across Crypto and Indian derivatives.',
+      bio: 'Specialist in European Options Greeks, volatility skew, and liquidity sweeps across Crypto derivatives.',
       fullBio:
-        'Devendra leads proprietary order execution and quantitative derivatives trading at Rising Roots. With deep market experience across high-volatility crypto cycles and NSE options, his setups focus on delta-neutral risk framing and liquidity sweeps.',
+        'Devendra leads proprietary order execution and quantitative derivatives research at Rising Roots. With deep market experience across high-volatility crypto cycles, his setups focus on delta-neutral risk framing and liquidity sweeps.',
       experience: '7+ Years Trading Derivatives',
-      expertise: ['Crypto Options (BTC / ETH)', 'Implied Volatility (IV) Skew', 'NIFTY & BANKNIFTY Options', 'Order Flow & Liquidity Sweeps'],
+      expertise: ['Crypto Options (BTC / ETH)', 'Implied Volatility (IV) Skew', 'Perpetual Futures Liquidity', 'Order Flow & Liquidity Sweeps'],
       philosophy:
         'Preserve capital first, capture asymmetric gamma expansion second. Every position carries a pre-defined stop loss before execution.',
       linkedin: null,
@@ -241,11 +241,11 @@ function LandingPage() {
       badge: 'Co-Founder',
       initials: 'AD',
       gradient: 'from-blue-500 to-indigo-600',
-      bio: 'Expert in institutional price action, cross-asset risk governance, and macro trend execution across Forex and Gold.',
+      bio: 'Expert in institutional price action, cross-asset risk governance, and macro trend execution across Crypto and Gold.',
       fullBio:
-        'Anil oversees macro strategy, risk governance, and multi-asset correlation desks. His analytical framework combines global liquidity flows, rate differentials, and high-timeframe market structure.',
+        'Anil oversees macro strategy, risk governance, and multi-asset correlation desks. His analytical framework combines global liquidity flows, rate differentials, and high-timeframe market structure across Crypto and Commodities.',
       experience: '8+ Years Multi-Asset Trading',
-      expertise: ['Forex Majors (EUR/USD, GBP/USD)', 'Spot Gold & Silver', 'Institutional Market Structure', 'Portfolio Risk Governance'],
+      expertise: ['BTC & Altcoin Market Structure', 'Spot Gold & Silver', 'Macro Liquidity Cycles', 'Portfolio Risk Governance'],
       philosophy:
         'Markets leave institutional footprints through volume anomalies. We execute alongside smart money rather than guessing tops or bottoms.',
       linkedin: null,
@@ -271,7 +271,7 @@ function LandingPage() {
     {
       id: 'starter',
       badge: 'Starter Pass',
-      name: 'Crypto & Forex Starter',
+      name: 'Crypto & Commodities Starter',
       usd: 29,
       inr: 2499,
       accent: 'gray',
@@ -345,8 +345,8 @@ function LandingPage() {
               <span className="text-emerald-400 font-bold">${tickerPrices.SOL.price}</span>
             </div>
             <div className="hidden md:flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-gray-300 font-semibold">EUR/USD</span>
-              <span className="text-sky-400 font-bold">{tickerPrices.EURUSD.price}</span>
+              <span className="text-gray-300 font-semibold">XAU/USD</span>
+              <span className="text-amber-400 font-bold">${tickerPrices.GOLD.price.toLocaleString()}</span>
             </div>
           </div>
 
@@ -369,7 +369,7 @@ function LandingPage() {
             <div>
               <span className="text-lg font-bold tracking-tight text-white">Rising Roots</span>
               <span className="text-[11px] text-emerald-400 font-medium block -mt-1">
-                Crypto &amp; Forex Intelligence
+                Crypto &amp; Commodities Intelligence
               </span>
             </div>
           </Link>
@@ -446,7 +446,7 @@ function LandingPage() {
             <div className="lg:col-span-6 space-y-7">
               <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                Live 24/7 Derivatives &amp; Forex Desk
+                Live 24/7 Crypto Options &amp; Commodities Desk
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-white">
@@ -664,7 +664,7 @@ function LandingPage() {
                       : [
                           { symbol: 'BTC-PERP', market: 'Crypto', direction: 'LONG', returnPct: 18.4, riskReward: '1:3.2' },
                           { symbol: 'XAU/USD', market: 'Commodities', direction: 'LONG', returnPct: 11.2, riskReward: '1:2.6' },
-                          { symbol: 'NIFTY CE', market: 'Indices', direction: 'LONG', returnPct: 24.5, riskReward: '1:3.8' },
+                          { symbol: 'ETH-2700-CALL', market: 'Options', direction: 'OPTION CALL', returnPct: 133.3, riskReward: '1:3.2' },
                         ]
                     ).map((tr, i) => (
                       <div
@@ -1071,7 +1071,7 @@ function LandingPage() {
             <div className="p-6 border-b border-gray-800 flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-bold text-white">Request to Join Trading Desk</h3>
-                <p className="text-xs text-gray-400 mt-1">Submit your request to join our private crypto &amp; forex desks.</p>
+                <p className="text-xs text-gray-400 mt-1">Submit your request to join our private crypto &amp; options desk.</p>
               </div>
               <button
                 onClick={() => {
@@ -1140,7 +1140,7 @@ function LandingPage() {
                     onChange={(e) => setReqPlan(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-3 py-2 text-sm focus:outline-none"
                   >
-                    <option value="Pro Crypto & Forex">Pro Trader ($79/mo)</option>
+                    <option value="Pro Crypto & Options">Pro Trader ($79/mo)</option>
                     <option value="Institutional VIP Desk">Institutional VIP ($199/mo)</option>
                     <option value="Crypto Starter">Crypto Starter ($29/mo)</option>
                   </select>
@@ -1248,10 +1248,10 @@ function LandingPage() {
               {legalModal === 'risk' && (
                 <>
                   <p className="font-bold text-amber-400">
-                    High Risk Investment Warning (Crypto &amp; Forex Derivatives):
+                    High Risk Investment Warning (Crypto &amp; Commodity Derivatives):
                   </p>
                   <p>
-                    Trading foreign exchange (Forex), cryptocurrencies, options contracts, and perpetual futures carries substantial risk and may not suit all investors. Carefully consider your investment objectives, experience level, and risk appetite before participating.
+                    Trading cryptocurrencies, options contracts, perpetual futures, and global commodities carries substantial risk and may not suit all investors. Carefully consider your investment objectives, experience level, and risk appetite before participating.
                   </p>
                   <p>
                     <strong>Educational &amp; Analytical Platform:</strong> Rising Roots operates as a quantitative analytics tool, data terminal, and educational trading community. Past historical performance never guarantees future returns.

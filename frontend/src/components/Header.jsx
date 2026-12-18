@@ -85,7 +85,7 @@ function Header({ searchTerm, setSearchTerm, onOpenAddMember, onToggleSidebar, s
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck="false"
-            placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search verified track record (e.g. BTC, NIFTY)..."}
+            placeholder={isAdmin ? "Search members by name, email, or plan..." : "Search verified track record (e.g. BTC, GOLD)..."}
             value={searchTerm || ''}
             onChange={handleSearchChange}
             className="bg-transparent border-none text-sm text-white focus:outline-none w-full placeholder-gray-500"

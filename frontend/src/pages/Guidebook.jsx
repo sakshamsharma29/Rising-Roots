@@ -12,7 +12,7 @@ const memberChapters = [
       {
         heading: 'Homepage (/)',
         detail:
-          'See live crypto and forex prices at the top strip. Inside the hero preview box, switch between "Live Markets", "Option Chain", and "Recent Wins". Use the "Apply ROOTS20 (20% OFF)" toggle in Pricing to compare discounted monthly rates, or click any Founder card to read their background.',
+          'See live crypto and commodities prices at the top strip. Inside the hero preview box, switch between "Live Markets", "Option Chain", and "Recent Wins". Use the "Apply ROOTS20 (20% OFF)" toggle in Pricing to compare discounted monthly rates, or click any Founder card to read their background.',
       },
       {
         heading: 'Public Track Record (/history)',
@@ -99,7 +99,7 @@ const memberChapters = [
       {
         heading: 'Top Search Bar',
         detail:
-          'Type any trading symbol (for example, BTC or NIFTY) in the top search bar to jump straight to Track Record & History filtered by that symbol.',
+          'Type any trading symbol (for example, BTC or GOLD) in the top search bar to jump straight to Track Record & History filtered by that symbol.',
       },
       {
         heading: 'Top-Right Profile & Logout',
@@ -147,7 +147,7 @@ const memberChapters = [
       {
         heading: 'Trading Terminal (/dashboard/terminal)',
         detail:
-          'Watch 24/7 live prices and charts across Crypto (BTC, ETH, SOL), Gold, Silver, Forex pairs, NIFTY 50, and SENSEX, alongside global market session timings.',
+          'Watch 24/7 live prices and charts across Crypto (BTC, ETH, SOL) and Commodities (Gold & Silver), alongside global market session timings.',
       },
       {
         heading: 'Option Chain (/dashboard/options)',

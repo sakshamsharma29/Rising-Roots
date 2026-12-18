@@ -80,7 +80,7 @@ export const verifyPayment = async (req, res) => {
           const planNames = {
             pro: 'Pro Signals & Option Desk',
             vip: 'Institutional VIP Desk',
-            starter: 'Crypto & Forex Starter',
+            starter: 'Crypto & Commodities Starter',
           };
           if (planNames[planId]) member.plan = planNames[planId];
         }

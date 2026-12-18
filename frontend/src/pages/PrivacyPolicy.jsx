@@ -42,7 +42,7 @@ export default function PrivacyPolicy() {
       title: '4. Strict Zero Third-Party Selling Policy',
       content: [
         'We will NEVER sell, rent, monetize, or lease your phone number, email address, or uploaded documents to any third-party marketing agency, advertising network, or data aggregator.',
-        'We only disclose personal data if formally mandated by a legally binding court order or authorized Indian statutory authority (e.g. SEBI, FIU-IND, Enforcement Directorate).',
+        'We only disclose personal data if formally mandated by a legally binding court order or authorized statutory authority (e.g. FIU-IND, Enforcement Directorate).',
       ],
     },
     {
@@ -78,7 +78,7 @@ export default function PrivacyPolicy() {
           </div>
           <div>
             <span className="text-lg font-bold tracking-tight text-white">Rising Roots</span>
-            <span className="text-[11px] text-emerald-400 font-medium block -mt-1">Crypto & Forex Intelligence</span>
+            <span className="text-[11px] text-emerald-400 font-medium block -mt-1">Crypto &amp; Commodities Intelligence</span>
           </div>
         </Link>
 

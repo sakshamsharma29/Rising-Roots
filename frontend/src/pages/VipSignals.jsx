@@ -250,9 +250,9 @@ export default function VipSignals() {
                   <option value="ETH/USDT">ETH/USDT (Ethereum)</option>
                   <option value="SOL/USDT">SOL/USDT (Solana)</option>
                   <option value="BNB/USDT">BNB/USDT (Binance Coin)</option>
-                  <option value="EUR/USD">EUR/USD (Forex)</option>
-                  <option value="GBP/USD">GBP/USD (Forex)</option>
-                  <option value="USD/JPY">USD/JPY (Forex)</option>
+                  <option value="XRP/USDT">XRP/USDT (Ripple)</option>
+                  <option value="XAU/USD">XAU/USD (Spot Gold)</option>
+                  <option value="XAG/USD">XAG/USD (Spot Silver)</option>
                 </select>
               </div>
 

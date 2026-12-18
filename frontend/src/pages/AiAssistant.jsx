@@ -5,7 +5,7 @@ function AiAssistant() {
 
   // Evaluator Form State
   const [evalSymbol, setEvalSymbol] = useState('');
-  const [evalAssetType, setEvalAssetType] = useState('equity');
+  const [evalAssetType, setEvalAssetType] = useState('crypto');
   const [evalTradeType, setEvalTradeType] = useState('long');
   const [evalEntry, setEvalEntry] = useState('');
   const [evalStopLoss, setEvalStopLoss] = useState('');
@@ -174,7 +174,7 @@ function AiAssistant() {
                   <input
                     type="text"
                     required
-                    placeholder="RELIANCE, NIFTY"
+                    placeholder="BTCUSDT, XAUUSD"
                     value={evalSymbol}
                     onChange={(e) => setEvalSymbol(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-3 py-2 text-sm focus:outline-none uppercase"
@@ -187,9 +187,9 @@ function AiAssistant() {
                     onChange={(e) => setEvalAssetType(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-800 text-white rounded-xl px-3 py-2 text-sm focus:outline-none capitalize"
                   >
-                    <option value="equity">Equity (Stocks)</option>
                     <option value="crypto">Crypto</option>
                     <option value="options">Options</option>
+                    <option value="commodities">Commodities (Gold/Silver)</option>
                     <option value="futures">Futures</option>
                   </select>
                 </div>

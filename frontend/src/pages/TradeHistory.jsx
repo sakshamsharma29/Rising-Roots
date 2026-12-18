@@ -368,7 +368,7 @@ export default function TradeHistory({ searchTerm = '' }) {
               <h4 className="text-sm font-bold text-white">Monthly Desk Performance</h4>
               <span className="text-[11px] font-mono text-emerald-400 font-bold">Q4 2026 Active</span>
             </div>
-            <p className="text-xs text-gray-400">Consistent positive monthly returns across crypto and forex volatility cycles.</p>
+            <p className="text-xs text-gray-400">Consistent positive monthly returns across crypto and commodity volatility cycles.</p>
           </div>
 
           <div className="space-y-3 font-mono text-xs">
@@ -418,7 +418,7 @@ export default function TradeHistory({ searchTerm = '' }) {
             {[
               { id: 'all', label: 'All Markets' },
               { id: 'crypto', label: 'Crypto Spot & Perp' },
-              { id: 'forex', label: 'Forex G10 Pairs' },
+              { id: 'commodities', label: 'Gold & Silver' },
               { id: 'options', label: 'Crypto Option Chains' },
             ].map((tab) => (
               <button
@@ -766,7 +766,7 @@ export default function TradeHistory({ searchTerm = '' }) {
             <span className="text-2xl">⚡</span>
             <h4 className="font-extrabold text-white text-base">24/7 & 24/5 Live Feeds</h4>
             <p className="text-xs text-gray-400 leading-relaxed">
-              Continuous live price tickers for top cryptos plus active London, New York, and Asian forex market session liquidity tracking.
+              Continuous live price tickers for BTC, ETH, SOL, and global Spot Gold & Silver bullion markets.
             </p>
           </div>
 
@@ -910,7 +910,7 @@ export default function TradeHistory({ searchTerm = '' }) {
                     className="w-full bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
                   >
                     <option value="crypto">Crypto</option>
-                    <option value="forex">Forex</option>
+                    <option value="commodities">Commodities (Gold/Silver)</option>
                     <option value="options">Options Chain</option>
                   </select>
                 </div>

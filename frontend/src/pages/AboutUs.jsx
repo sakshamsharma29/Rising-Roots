@@ -11,7 +11,7 @@ export default function AboutUs() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [subject, setSubject] = useState('VIP Membership Inquiry');
-  const [marketInterest, setMarketInterest] = useState('Crypto & Forex');
+  const [marketInterest, setMarketInterest] = useState('Crypto & Options');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
@@ -68,8 +68,8 @@ export default function AboutUs() {
     },
     {
       icon: '🌐',
-      title: 'Institutional Multi-Asset Coverage',
-      desc: 'Deep specialization across 24/7 Crypto derivatives (BTC & ETH Options), Commodities (Spot Gold & Silver), and Indian benchmark indices (NIFTY 50 & BSE SENSEX).',
+      title: 'Global Crypto & Metals Coverage',
+      desc: 'Deep specialization across 24/7 Crypto derivatives (BTC & ETH Options, Spot/Perps) and Global Commodities (Spot Gold & Silver).',
     },
     {
       icon: '🔍',
@@ -85,10 +85,10 @@ export default function AboutUs() {
       badge: 'Co-Founder',
       avatar: 'DR',
       gradient: 'from-amber-500 to-orange-500',
-      desc: 'Specialist in European Options Greeks, volatility arbitrage, and liquidity sweep trading across Crypto and Indian equity derivatives.',
-      fullBio: 'Devendra leads proprietary order execution and quantitative derivatives trading at Rising Roots. With extensive market immersion spanning high-volatility crypto cycles and NSE equity options, Devendra designs institutional-grade trade setups anchored on strict delta-neutral hedged models and order-flow imbalance.',
+      desc: 'Specialist in European Options Greeks, volatility arbitrage, and liquidity sweep trading across Crypto derivatives.',
+      fullBio: 'Devendra leads proprietary order execution and quantitative derivatives research at Rising Roots. With extensive market immersion spanning high-volatility crypto cycles, Devendra designs institutional-grade trade setups anchored on strict delta-neutral hedged models and order-flow imbalance.',
       experience: '7+ Years Trading Derivatives',
-      expertise: ['Crypto Options (BTC / ETH)', 'Implied Volatility (IV) Skew', 'NIFTY & BANKNIFTY Options', 'Order Flow & Liquidity Sweeps'],
+      expertise: ['Crypto Options (BTC / ETH)', 'Implied Volatility (IV) Skew', 'Perpetual Futures Liquidity', 'Order Flow & Liquidity Sweeps'],
       philosophy: 'Preserve capital first, capture asymmetric gamma expansion second. Every position must have a mathematically pre-calculated stop loss before capital is committed.',
       linkedin: null,
     },
@@ -98,10 +98,10 @@ export default function AboutUs() {
       badge: 'Co-Founder',
       avatar: 'AD',
       gradient: 'from-blue-500 to-indigo-600',
-      desc: 'Expert in institutional price action, multi-asset risk management, and macro trend execution across Forex, Gold, and Indian Indices.',
-      fullBio: 'Anil oversees macro strategy, risk management, and cross-market correlation desks. His analytical framework combines global liquidity flows, interest rate differentials, and high-timeframe market structure to isolate institutional accumulation and distribution zones.',
+      desc: 'Expert in institutional price action, multi-asset risk management, and macro trend execution across Crypto and Gold.',
+      fullBio: 'Anil oversees macro strategy, risk management, and cross-market correlation desks. His analytical framework combines global liquidity flows, macro catalysts, and high-timeframe market structure across Crypto and Global Commodities.',
       experience: '8+ Years Multi-Asset Trading',
-      expertise: ['Forex Major Pairs (EUR/USD, GBP/USD)', 'Spot Gold & Silver Commodities', 'Institutional Market Structure', 'Portfolio Risk Governance'],
+      expertise: ['BTC & Altcoin Market Structure', 'Spot Gold & Silver Commodities', 'Institutional Market Structure', 'Portfolio Risk Governance'],
       philosophy: 'The market always leaves institutional footprints through volume anomalies. We execute alongside smart money rather than attempting to predict the unpredictable.',
       linkedin: null,
     },
@@ -495,10 +495,9 @@ export default function AboutUs() {
                     onChange={(e) => setMarketInterest(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-800 rounded-xl px-4 py-3 text-xs text-white focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30 transition-all"
                   >
-                    <option value="Crypto & Forex">Crypto & Forex</option>
-                    <option value="Indian Indices (Nifty / Sensex)">Indian Indices (Nifty / Sensex)</option>
-                    <option value="Commodities (Gold & Silver)">Commodities (Gold & Silver)</option>
-                    <option value="All Markets">All Markets</option>
+                    <option value="Crypto & Options">Crypto &amp; Options</option>
+                    <option value="Commodities (Gold & Silver)">Commodities (Gold &amp; Silver)</option>
+                    <option value="All Global Markets">All Global Markets</option>
                   </select>
                 </div>
               </div>

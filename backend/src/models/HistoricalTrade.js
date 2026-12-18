@@ -10,7 +10,7 @@ const historicalTradeSchema = new mongoose.Schema(
     },
     market: {
       type: String,
-      enum: ['crypto', 'forex', 'options'],
+      enum: ['crypto', 'options', 'commodities', 'forex'],
       required: true,
       default: 'crypto',
     },

@@ -16,7 +16,7 @@ function Dashboard({ onOpenAddMember }) {
   const [announcementText, setAnnouncementText] = useState('');
   const [broadcastSent, setBroadcastSent] = useState(false);
 
-  // Global Market status (24/7 Crypto + 24/5 Forex)
+  // Global Market status (24/7 Crypto + 24/5 Metals)
   const [marketStatus, setMarketStatus] = useState(getGlobalMarketStatus());
   useEffect(() => {
     const timer = setInterval(() => {
@@ -93,7 +93,7 @@ function Dashboard({ onOpenAddMember }) {
               ({marketStatus.utcTimeString})
             </span>
           </div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Crypto & Forex Control Center</h1>
+          <h1 className="text-3xl font-extrabold text-white tracking-tight">Crypto &amp; Commodities Control Center</h1>
           <p className="text-gray-400 text-sm mt-1">
             24/7 crypto option chains, multi-asset live charts, and audited track record.
           </p>

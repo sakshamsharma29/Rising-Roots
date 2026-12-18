@@ -25,7 +25,7 @@ export const submitQuery = async (req, res) => {
       phone: phone.trim(),
       telegram: telegram ? telegram.trim() : '',
       subject: subject || 'General Query',
-      marketInterest: marketInterest || 'Crypto & Forex',
+      marketInterest: marketInterest || 'Crypto & Commodities',
       message: message.trim(),
       status: 'New',
     });
@@ -46,7 +46,7 @@ export const submitQuery = async (req, res) => {
           <p style="margin: 0 0 8px 0;"><strong>Email:</strong> ${cleanEmail}</p>
           <p style="margin: 0 0 8px 0;"><strong>Phone:</strong> ${phone}</p>
           ${telegram ? `<p style="margin: 0 0 8px 0;"><strong>Telegram:</strong> ${telegram}</p>` : ''}
-          <p style="margin: 0 0 8px 0;"><strong>Market Focus:</strong> ${marketInterest || 'Crypto & Forex'}</p>
+          <p style="margin: 0 0 8px 0;"><strong>Market Focus:</strong> ${marketInterest || 'Crypto & Commodities'}</p>
           <p style="margin: 0 0 8px 0;"><strong>Subject:</strong> ${subject || 'General Query'}</p>
           <div style="margin-top: 12px; padding: 12px; background-color: #0d131f; border-left: 3px solid #10b981; border-radius: 4px;">
             <p style="margin: 0; font-size: 13px; color: #cbd5e1;">"${message}"</p>

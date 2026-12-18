@@ -30,7 +30,7 @@ const queryMessageSchema = new mongoose.Schema(
     },
     marketInterest: {
       type: String,
-      default: 'Crypto & Forex',
+      default: 'Crypto & Commodities',
     },
     message: {
       type: String,
