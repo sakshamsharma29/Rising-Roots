@@ -26,18 +26,14 @@ const memberSchema = new mongoose.Schema(
     kycSubmittedAt: { type: Date, default: Date.now },
     kycVerifiedAt: { type: Date, default: null },
     kycRejectionReason: { type: String, default: '' },
-    plan: { type: String, required: true, default: 'Pro Trader' },
-    status: { type: String, enum: ['Active', 'Expired'], default: 'Active' },
+    plan: { type: String, required: true, default: 'Free Tier' },
+    status: { type: String, enum: ['Active', 'Free', 'Expired'], default: 'Free' },
     planDuration: { type: String, enum: ['monthly', 'quarterly', 'yearly'], default: 'monthly' },
     autoRenew: { type: Boolean, default: true },
     joinedDate: { type: Date, default: Date.now },
     expiresAt: {
       type: Date,
-      default: function () {
-        const d = new Date(this.joinedDate || Date.now());
-        d.setDate(d.getDate() + 30); // Default 30 days plan duration
-        return d;
-      },
+      default: null,
     },
   },
   {

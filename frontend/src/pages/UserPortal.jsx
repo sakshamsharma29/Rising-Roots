@@ -6,9 +6,9 @@ import { getGlobalMarketStatus } from '../utils/marketHours';
 function UserPortal() {
   const user = JSON.parse(localStorage.getItem('rr_auth') || '{}');
   const [memberInfo, setMemberInfo] = useState({
-    plan: user.plan || 'Pro Trader',
-    status: user.status || 'Active',
-    daysRemaining: 30,
+    plan: user.plan || 'Free Tier',
+    status: user.status || 'Free',
+    daysRemaining: 0,
   });
   const [checkoutPlan, setCheckoutPlan] = useState(null);
 
@@ -219,7 +219,7 @@ function UserPortal() {
                 </span>
               </div>
               <p className="text-xs text-gray-400 mt-0.5">
-                Your {memberInfo.idType || 'Government ID'} {memberInfo.idNumber ? `(${memberInfo.idNumber.substring(0, 4)}••••)` : ''} has been securely uploaded and is undergoing standard compliance review. All live signals and charts are fully active.
+                Your {memberInfo.idType || 'Government ID'} {memberInfo.idNumber ? `(${memberInfo.idNumber.substring(0, 4)}••••)` : ''} has been securely uploaded and is undergoing standard compliance review. Free live charts and Option Chain remain accessible while paid VIP signals activate upon plan confirmation.
               </p>
             </div>
           </div>
@@ -233,21 +233,48 @@ function UserPortal() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-gray-900 border border-gray-800 p-6 rounded-2xl flex flex-col justify-between">
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Current Plan</p>
-            <h3 className="text-2xl font-bold text-white mt-2">{memberInfo.plan || 'Pro Trader'}</h3>
-            <p className="text-xs text-green-400 font-medium mt-1">$79 / month (₹6,499)</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Current Plan</p>
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')
+                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                    : memberInfo.status === 'Expired'
+                    ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                    : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                }`}
+              >
+                {memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')
+                  ? `Active (${memberInfo.daysRemaining ?? 30}d left)`
+                  : memberInfo.status === 'Expired'
+                  ? 'Expired'
+                  : 'Free Preview'}
+              </span>
+            </div>
+            <h3 className="text-2xl font-bold text-white mt-2">{memberInfo.plan || 'Free Tier'}</h3>
+            <p className="text-xs text-gray-400 font-medium mt-1">
+              {memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')
+                ? 'VIP Signals Room & full desk access unlocked'
+                : 'Upgrade to Pro ($79/mo) to unlock live VIP signals'}
+            </p>
           </div>
           <button
             onClick={() =>
               setCheckoutPlan({
                 id: 'pro',
-                name: memberInfo.plan || 'Pro Trader Desk',
+                name: 'Pro Signals & Option Desk',
                 price: '$79',
               })
             }
-            className="mt-4 inline-block text-center bg-gray-800 hover:bg-gray-700 text-white font-semibold px-4 py-2 rounded-xl text-xs border border-gray-700 transition-colors cursor-pointer"
+            className={`mt-4 inline-block text-center font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+              memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')
+                ? 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-700'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black shadow-lg shadow-emerald-500/20'
+            }`}
           >
-            Upgrade / Renew Plan
+            {memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')
+              ? 'Upgrade / Renew Plan'
+              : 'Activate Paid Plan →'}
           </button>
         </div>
 
@@ -304,7 +331,29 @@ function UserPortal() {
           </span>
         </div>
 
-        {signals.length === 0 ? (
+        {!(memberInfo.status === 'Active' && !(memberInfo.plan || '').toLowerCase().includes('free')) ? (
+          <div className="p-10 text-center space-y-3 border border-amber-500/25 rounded-xl bg-amber-950/10">
+            <span className="text-3xl block">🔒</span>
+            <p className="text-sm font-bold text-white">
+              VIP Signals Locked on {memberInfo.plan || 'Free Tier'}
+            </p>
+            <p className="text-xs text-gray-400 max-w-md mx-auto">
+              Activate a paid Pro or VIP plan to unlock live Entry, Target &amp; Stop-Loss alerts in the VIP Signals Room.
+            </p>
+            <button
+              onClick={() =>
+                setCheckoutPlan({
+                  id: 'pro',
+                  name: 'Pro Signals & Option Desk',
+                  price: '$79',
+                })
+              }
+              className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black px-5 py-2 rounded-xl text-xs transition-all cursor-pointer"
+            >
+              Unlock VIP Signals →
+            </button>
+          </div>
+        ) : signals.length === 0 ? (
           <div className="p-12 text-center text-gray-500 space-y-2 border border-gray-800/60 rounded-xl bg-gray-950/60">
             <span className="text-3xl block">📡</span>
             <p className="text-sm font-medium text-gray-300">

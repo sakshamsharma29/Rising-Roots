@@ -32,7 +32,11 @@ export const renewMemberSubscription = async (req, res) => {
 
     member.expiresAt = currentExpiry;
     member.status = 'Active';
-    if (plan) member.plan = plan;
+    if (plan) {
+      member.plan = plan;
+    } else if (!member.plan || member.plan.toLowerCase().includes('free')) {
+      member.plan = 'Pro Signals & Option Desk';
+    }
 
     await member.save();
 

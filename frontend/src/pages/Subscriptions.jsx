@@ -50,7 +50,7 @@ function Subscriptions() {
       .finally(() => setLoading(false));
   };
 
-  const expiredMembers = members.filter((m) => m.status === 'Expired');
+  const inactiveMembers = members.filter((m) => m.status !== 'Active');
   const activeMembers = members.filter((m) => m.status === 'Active');
 
   return (
@@ -62,29 +62,35 @@ function Subscriptions() {
         </p>
       </div>
 
-      {/* Expiring Subscription Alerts */}
-      {expiredMembers.length > 0 && (
+      {/* Unpaid / Free & Expiring Subscription Alerts */}
+      {inactiveMembers.length > 0 && (
         <div className="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-3">
             <span className="w-3 h-3 rounded-full bg-rose-400 animate-pulse"></span>
             <h3 className="text-lg font-bold text-rose-400">
-              Action Required: {expiredMembers.length} Expired Subscription{expiredMembers.length > 1 ? 's' : ''}
+              Action Required: {inactiveMembers.length} Pending / Expired Subscription{inactiveMembers.length > 1 ? 's' : ''}
             </h3>
           </div>
           <p className="text-xs text-gray-300 mb-4">
-            The following members have expired plans and require manual renewal or automated gateway top-up.
+            Free signups or expired plans below remain locked out of VIP Signals until you activate 30 days access after payment confirmation.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {expiredMembers.map((m) => (
+            {inactiveMembers.map((m) => (
               <div key={m.id || m._id} className="bg-gray-950 border border-rose-500/30 p-4 rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-sm font-bold text-white">{m.name}</div>
                     <div className="text-xs text-gray-400">{m.plan}</div>
                   </div>
-                  <span className="text-[10px] font-bold uppercase text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20">
-                    Expired
+                  <span
+                    className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border ${
+                      m.status === 'Free'
+                        ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+                        : 'text-rose-400 bg-rose-500/10 border-rose-500/20'
+                    }`}
+                  >
+                    {m.status}
                   </span>
                 </div>
 
@@ -95,7 +101,7 @@ function Subscriptions() {
                     disabled={loading}
                     className="bg-green-500 hover:bg-green-400 text-gray-950 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    +30 Days Renewal
+                    {m.status === 'Free' ? 'Activate +30 Days' : '+30 Days Renewal'}
                   </button>
                 </div>
               </div>

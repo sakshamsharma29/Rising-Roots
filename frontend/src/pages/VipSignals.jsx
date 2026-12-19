@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import CheckoutModal from '../components/CheckoutModal';
 
 export default function VipSignals() {
   const navigate = useNavigate();
@@ -9,6 +10,8 @@ export default function VipSignals() {
 
   const [broadcasts, setBroadcasts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [lockedInfo, setLockedInfo] = useState(null);
+  const [checkoutPlan, setCheckoutPlan] = useState(null);
   const [filterCategory, setFilterCategory] = useState('all');
 
   // Admin New Signal Form State
@@ -57,28 +60,51 @@ export default function VipSignals() {
     }
   };
 
-  // Fetch broadcasts from backend
+  // Fetch broadcasts from backend (requires active paid subscription or admin role)
   const fetchBroadcasts = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/broadcasts`);
+      const token = localStorage.getItem('rr_token');
+      const res = await fetch(`${API_URL}/api/broadcasts`, {
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      });
       const data = await res.json();
+      if (res.status === 403 || res.status === 401 || data.locked) {
+        setLockedInfo({
+          subscriptionStatus: data.subscriptionStatus || 'Free',
+          plan: data.plan || 'Free Tier',
+          message: data.message || 'Active paid subscription required to unlock real-time VIP trading signals.',
+        });
+        setBroadcasts([]);
+        return false;
+      }
       if (data.success && Array.isArray(data.data)) {
+        setLockedInfo(null);
         if (prevCountRef.current !== null && data.data.length > prevCountRef.current && soundEnabled) {
           playChime();
         }
         prevCountRef.current = data.data.length;
         setBroadcasts(data.data);
       }
+      return true;
     } catch (err) {
+      return true;
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchBroadcasts();
-    const interval = setInterval(fetchBroadcasts, 4000); // Live poll every 4s
-    return () => clearInterval(interval);
+    let intervalId = null;
+    fetchBroadcasts().then((allowed) => {
+      if (allowed) {
+        intervalId = setInterval(fetchBroadcasts, 4000); // Live poll every 4s for active subscribers
+      }
+    });
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, []);
 
   // Handle Admin Publish Signal
@@ -379,6 +405,7 @@ export default function VipSignals() {
       )}
 
       {/* Filter Tabs Bar */}
+      {!lockedInfo && (
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-gray-900/60 border border-gray-800 p-3 rounded-2xl">
         <div className="flex items-center gap-1.5 flex-wrap">
           {[
@@ -411,6 +438,7 @@ export default function VipSignals() {
           <span className="font-mono text-emerald-400 font-bold">{filteredBroadcasts.length} Posts</span>
         </div>
       </div>
+      )}
 
       {/* Signals Feed Stream */}
       <div className="space-y-4">
@@ -418,6 +446,52 @@ export default function VipSignals() {
           <div className="text-center py-16 text-gray-500 text-xs">
             <span className="w-6 h-6 border-2 border-emerald-500/40 border-t-emerald-400 rounded-full animate-spin inline-block mb-3"></span>
             <p>Loading real-time VIP signals...</p>
+          </div>
+        ) : lockedInfo ? (
+          <div className="bg-gradient-to-br from-gray-900 via-gray-900 to-amber-950/20 border border-amber-500/30 rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-3xl mx-auto">
+              🔒
+            </div>
+            <div className="space-y-2 max-w-xl mx-auto">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                <span>Current Plan: {lockedInfo.plan}</span>
+                <span>•</span>
+                <span>{lockedInfo.subscriptionStatus}</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-white">
+                Paid Subscription Required for Live VIP Signals
+              </h2>
+              <p className="text-sm text-gray-400 leading-relaxed">
+                Real-time <strong className="text-gray-200">BTC, ETH, SOL, Gold (XAU/USD) &amp; Silver (XAG/USD)</strong> Entry, Target, Stop-Loss alerts, and audio chimes are exclusively unlocked for active Pro &amp; VIP subscribers.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() =>
+                  setCheckoutPlan({
+                    id: 'pro',
+                    name: 'Pro Signals & Option Desk',
+                    price: '$79',
+                  })
+                }
+                className="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black px-6 py-3 rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20 cursor-pointer"
+              >
+                Unlock VIP Signals Now →
+              </button>
+              <Link
+                to="/dashboard/plans"
+                className="bg-gray-800 hover:bg-gray-700 text-white font-bold px-5 py-3 rounded-xl text-sm border border-gray-700 transition-colors"
+              >
+                Compare Plans
+              </Link>
+              <Link
+                to="/dashboard/history"
+                className="bg-gray-950 hover:bg-gray-800 text-emerald-400 font-bold px-5 py-3 rounded-xl text-sm border border-emerald-500/30 transition-colors"
+              >
+                View Past Track Record →
+              </Link>
+            </div>
           </div>
         ) : filteredBroadcasts.length === 0 ? (
           <div className="bg-gray-900 border border-gray-800 rounded-3xl p-12 text-center space-y-3">
@@ -544,6 +618,10 @@ export default function VipSignals() {
           })
         )}
       </div>
+
+      {checkoutPlan && (
+        <CheckoutModal plan={checkoutPlan} onClose={() => setCheckoutPlan(null)} />
+      )}
     </div>
   );
 }

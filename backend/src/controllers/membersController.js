@@ -34,8 +34,9 @@ export const getMembers = async (req, res) => {
             idDocumentUrl: u.idDocumentUrl || '',
             idDocumentBackUrl: u.idDocumentBackUrl || '',
             kycStatus: u.kycStatus || 'Pending',
-            plan: 'Pro Trader',
-            status: 'Active',
+            plan: 'Free Tier',
+            status: 'Free',
+            expiresAt: null,
             joinedDate: new Date(),
           });
         } else if (u.idNumber && (!exists.idNumber || !exists.idDocumentUrl)) {
@@ -93,11 +94,16 @@ export const addMember = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Member with this email already exists.' });
     }
 
+    const effectiveStatus = status || 'Active';
+    const thirtyDaysOut = new Date();
+    thirtyDaysOut.setDate(thirtyDaysOut.getDate() + 30);
+
     const newMember = await Member.create({
       name,
       email: cleanEmail,
-      plan: plan || 'Pro Trader',
-      status: status || 'Active',
+      plan: plan || (effectiveStatus === 'Active' ? 'Pro Signals & Option Desk' : 'Free Tier'),
+      status: effectiveStatus,
+      expiresAt: effectiveStatus === 'Active' ? thirtyDaysOut : null,
       joinedDate: new Date(),
     });
 
@@ -157,6 +163,16 @@ export const toggleMemberStatus = async (req, res) => {
 
     const newStatus = member.status === 'Active' ? 'Expired' : 'Active';
     member.status = newStatus;
+    if (newStatus === 'Active') {
+      if (!member.plan || member.plan.toLowerCase().includes('free')) {
+        member.plan = 'Pro Signals & Option Desk';
+      }
+      if (!member.expiresAt || new Date(member.expiresAt) < new Date()) {
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        member.expiresAt = d;
+      }
+    }
     await member.save();
 
     res.json({ success: true, data: member });
@@ -342,12 +358,48 @@ export const broadcastAnnouncement = async (req, res) => {
   }
 };
 
+const isUserAdmin = (user) => {
+  const dedicatedAdminEmail = (process.env.ADMIN_EMAIL || 'admin@risingroots.com').toLowerCase().trim();
+  const userEmail = (user?.email || '').toLowerCase().trim();
+  return Boolean(user && user.role === 'admin' && userEmail === dedicatedAdminEmail);
+};
+
 export const getBroadcasts = async (req, res) => {
   try {
+    if (!isUserAdmin(req.user)) {
+      const userEmail = (req.user?.email || '').toLowerCase().trim();
+      const member = userEmail ? await Member.findOne({ email: userEmail }) : null;
+
+      if (member && member.status === 'Active' && member.expiresAt && new Date(member.expiresAt) < new Date()) {
+        member.status = 'Expired';
+        await member.save();
+      }
+
+      const hasPaidPlan = member && !(member.plan || '').toLowerCase().includes('free');
+      const isPaidActive = Boolean(
+        member &&
+        member.status === 'Active' &&
+        hasPaidPlan &&
+        (!member.expiresAt || new Date(member.expiresAt) >= new Date())
+      );
+
+      if (!isPaidActive) {
+        return res.status(403).json({
+          success: false,
+          locked: true,
+          subscriptionStatus: member?.status || 'Free',
+          plan: member?.plan || 'Free Tier',
+          kycStatus: member?.kycStatus || 'Pending',
+          message: 'Active paid subscription required to unlock real-time VIP trading signals.',
+          data: [],
+        });
+      }
+    }
+
     const broadcasts = await Broadcast.find()
       .sort({ pinned: -1, createdAt: -1 })
       .limit(50);
-    res.json({ success: true, count: broadcasts.length, data: broadcasts });
+    res.json({ success: true, hasVipAccess: true, count: broadcasts.length, data: broadcasts });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

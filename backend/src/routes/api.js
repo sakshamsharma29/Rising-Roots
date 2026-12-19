@@ -46,7 +46,7 @@ router.patch('/members/:id/kyc', authenticateToken, requireAdmin, updateMemberKy
 
 // Broadcast & Stats
 router.post('/broadcast', authenticateToken, requireAdmin, broadcastAnnouncement);
-router.get('/broadcasts', getBroadcasts);
+router.get('/broadcasts', authenticateToken, getBroadcasts);
 router.delete('/broadcasts/:id', authenticateToken, requireAdmin, deleteBroadcast);
 router.get('/stats', getStats);
 router.get('/activities', getActivities);

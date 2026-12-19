@@ -192,7 +192,7 @@ function Members({ searchTerm, showAddModal, onCloseAddModal }) {
           <div className="flex flex-wrap items-center justify-between gap-4 bg-gray-900 p-4 rounded-2xl border border-gray-800">
             <div className="flex items-center gap-2 text-xs flex-wrap">
               <span className="text-gray-400 font-semibold mr-1">Status:</span>
-              {['All', 'Active', 'Expired'].map((st) => (
+              {['All', 'Active', 'Free', 'Expired'].map((st) => (
                 <button
                   key={st}
                   onClick={() => setStatusFilter(st)}
@@ -307,6 +307,8 @@ function Members({ searchTerm, showAddModal, onCloseAddModal }) {
                           className={`cursor-pointer px-2.5 py-1 rounded-full text-xs font-semibold border ${
                             m.status === 'Active'
                               ? 'bg-green-500/10 text-green-400 border-green-500/20'
+                              : m.status === 'Free'
+                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                               : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
                           }`}
                         >

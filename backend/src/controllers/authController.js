@@ -75,8 +75,9 @@ export const registerUser = async (req, res) => {
           city: city || '',
           state: state || '',
           tradingExperience: tradingExperience || 'Intermediate',
-          plan: 'Pro Trader',
-          status: 'Active',
+          plan: 'Free Tier',
+          status: 'Free',
+          expiresAt: null,
           idType: idType || 'PAN Card',
           idNumber: (idNumber || '').toUpperCase().trim(),
           idDocumentUrl: idDocumentUrl || '',
@@ -166,8 +167,9 @@ export const loginUser = async (req, res) => {
         await Member.create({
           name: user.name,
           email: user.email.toLowerCase(),
-          plan: 'Pro Trader',
-          status: 'Active',
+          plan: 'Free Tier',
+          status: 'Free',
+          expiresAt: null,
           joinedDate: new Date(),
         });
       }
